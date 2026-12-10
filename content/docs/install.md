@@ -24,10 +24,37 @@ weight: 3
 From a checkout of the
 [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs):
 
+kubs has two charts with the same version: `kubs-crds`, the CRDs, and
+`kubs`, the operator and the testbed. Install the CRDs first:
+
 ```sh
-helm install kubs charts/kubs --namespace kubs --create-namespace
+helm install kubs-crds charts/kubs-crds --namespace kubs --create-namespace
+helm install kubs charts/kubs --namespace kubs
 kubectl -n kubs get replaytestbed kubs    # wait for READY True
 ```
+
+To upgrade, upgrade `kubs-crds` first, then `kubs`. `helm uninstall kubs`
+deletes the operator and the testbed. `helm uninstall kubs-crds` keeps the
+CRDs and every scenario: delete them by hand with
+`kubectl delete crd replaytestbeds.kubs.bsc.es replayscenarios.kubs.bsc.es`.
+
+{{< callout type="warning" >}}
+**Upgrading from 0.6.** In 0.6 the `kubs` release owned the CRDs and the
+operator created the testbed. Upgrading `kubs` as is would delete the CRDs
+with every scenario. Hand them over first:
+
+```sh
+for crd in replaytestbeds.kubs.bsc.es replayscenarios.kubs.bsc.es; do
+  kubectl annotate crd $crd --overwrite helm.sh/resource-policy=keep \
+    meta.helm.sh/release-name=kubs-crds meta.helm.sh/release-namespace=kubs
+done
+kubectl -n kubs annotate replaytestbed kubs meta.helm.sh/release-name=kubs meta.helm.sh/release-namespace=kubs
+kubectl -n kubs label replaytestbed kubs app.kubernetes.io/managed-by=Helm
+```
+
+Then install `kubs-crds` and upgrade `kubs`. Use the namespace and release
+name of your install in place of `kubs`.
+{{< /callout >}}
 
 The `testbed` values name the Slurm cluster: the namespace and selector of
 its login pod, the partition and the job name prefix. To drive two Slurm

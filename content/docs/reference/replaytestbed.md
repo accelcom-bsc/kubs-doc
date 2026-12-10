@@ -5,9 +5,8 @@ weight: 2
 
 The Slurm cluster of a kubs install. It decides which scenario runs, empties
 Slurm between scenarios and watches the queue. There is one per install: the
-operator creates it from the [Helm values](../helm-values) `testbed.*`,
-named after the release, puts its spec back if it is edited and ignores any
-other testbed.
+chart creates it from the [Helm values](../helm-values) `testbed.*`, named
+after the release, and the operator ignores any other testbed.
 
 ```console
 $ kubectl -n kubs get replaytestbed
@@ -17,7 +16,9 @@ kubs            0       4      0         5d9h
 
 ## spec
 
-Written by the operator. Change it through the Helm values.
+Written by the chart from the Helm values. Change it with `helm upgrade`: the
+operator follows the new spec at once. A `kubectl edit` works too, but the
+next `helm upgrade` puts the values back.
 
 | Field | Helm value | Description |
 |---|---|---|

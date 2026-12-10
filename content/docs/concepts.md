@@ -8,8 +8,8 @@ install drives one Slurm cluster.
 
 ## ReplayTestbed
 
-The Slurm cluster of an install. The operator creates it from the chart
-values, one per install, and puts its spec back if it is edited.
+The Slurm cluster of an install. The chart creates it from its values, one
+per install, named after the release.
 
 - **One scenario at a time.** It decides which scenario is active. A scenario
   created while another runs waits in a queue, and the oldest waiting runs

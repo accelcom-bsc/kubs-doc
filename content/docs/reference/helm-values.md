@@ -3,17 +3,13 @@ title: Helm values
 weight: 3
 ---
 
-The values of the `charts/kubs` chart, by group, with their defaults.
+The values of the `kubs` chart, by group, with their defaults.
 
 ## CRDs
 
-```yaml
-installCRDs: true
-```
-
-- `installCRDs`: install the ReplayTestbed and ReplayScenario CRDs. Turn it
-  off when they are managed apart. With it on, `helm uninstall` deletes them
-  and every testbed and scenario.
+The CRDs are not in this chart but in `kubs-crds`, which has no values.
+Install and upgrade it first, with the same version. It keeps the CRDs on
+`helm uninstall`, since deleting them deletes every testbed and scenario.
 
 ## Images
 
@@ -34,7 +30,7 @@ imagePullSecrets: []
 
 ## Testbed
 
-The Slurm cluster of the install. The operator creates one ReplayTestbed,
+The Slurm cluster of the install. The chart creates one ReplayTestbed,
 named after the release, with these values. See
 [ReplayTestbed](../replaytestbed).
 
