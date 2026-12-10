@@ -48,7 +48,8 @@ each sample of the queue (`testbed.queueInterval`):
 | `kubs_partition_nodes` | `state` (allocated, idle, other) | gauge |
 | `kubs_last_sample_timestamp_seconds` | | gauge |
 | `kubs_active_scenario`, `kubs_trace_time_seconds`, `kubs_scenario_submitted_jobs` | `scenario` | gauge |
-| `kubs_cleanings_total`, `kubs_cancelled_jobs_total` | | counter |
+| `kubs_cleanings_total` | | counter |
+| `kubs_leftover_background_jobs` | | gauge |
 | `kubs_slurm_errors_total` | `command` | counter |
 
 `kind` is `background` for the jobs of the trace and `user` for any other

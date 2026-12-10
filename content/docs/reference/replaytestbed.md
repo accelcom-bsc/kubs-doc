@@ -42,13 +42,22 @@ The operator writes the status. Read it with
 | `queue.allocNodes`, `queue.idleNodes` | Nodes of the partition as `sinfo %A` counts them. Reserved idle nodes count as idle. |
 | `queue.pendingJobs`, `queue.pendingNodes` | Pending jobs and the nodes they request (`squeue -t PD %D`). |
 | `queue.observedAt` | When the counts last changed. The status is not written while they stay the same. |
-| `conditions` | `Ready`: Slurm answers over SSH and has accounting. `Cleaning`: the testbed is cancelling the background jobs of the previous scenario. |
+| `conditions` | `Ready`: Slurm answers over SSH and has accounting. `Cleaning`: the testbed waits for Slurm to be clean before the next scenario. Reason `BackgroundLeft`: a replay left background jobs, listed in the message, and the next scenario waits until you cancel them. |
 
 ## Cleaning
 
-When a scenario is replaced or deleted, the testbed cancels the background
-jobs of the SSH user, the jobs named `<prefix><row index>`, and waits until
-none is left before the next scenario starts. It never cancels other jobs:
-the jobs of the experiment are the scenario's to cancel in its teardown. It waits first for the replay Job of the old scenario to end, so its
-teardown runs before the cancel. It never drains or changes nodes or
-partitions, and never touches priorities, QOS or `AdminComment`.
+The testbed never cancels or changes anything in Slurm. Each replay cancels
+its own background jobs, the jobs of the SSH user named
+`<prefix><row index>`, when it ends, after its teardown. Before the next
+scenario starts, the testbed waits for the replay Job of the old scenario
+to end, then checks that Slurm lists none of those jobs. A replay killed
+before it could cancel them leaves them behind: the testbed sets `Cleaning`
+with reason `BackgroundLeft` and their ids, sets
+`kubs_leftover_background_jobs`, and the next scenario waits until you
+cancel them:
+
+```sh
+scancel <ids from the message>
+```
+
+The jobs of the experiment are the scenario's to cancel in its teardown.

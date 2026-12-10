@@ -16,8 +16,8 @@ per install, named after the release.
   next.
 - **No background jobs left between scenarios.** Each replay cancels its
   own background jobs when it ends. Before a scenario starts, the testbed
-  checks that none is left, and cancels any that a killed replay left
-  behind. Other jobs are the scenario's to handle in its setup and
+  checks that none is left. It never cancels them: if a killed replay left
+  some, it holds the next scenario until you cancel them. Other jobs are the scenario's to handle in its setup and
   teardown.
 - **The queue state.** It samples the partition every `testbed.queueInterval`
   and reports it in its `status` and as Prometheus metrics, whether a

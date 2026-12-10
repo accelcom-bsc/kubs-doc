@@ -35,8 +35,9 @@ the same SSH user and job prefix each cancels the other's background jobs.
 
 To upgrade, upgrade `kubs-crds` first, then `kubs`. `helm uninstall kubs`
 first ends the scenarios that have not finished and waits up to 4 minutes
-until their teardown has run and their background jobs are cancelled
-(`uninstallHook`). Then it
+until their teardown has run and their replays have cancelled their
+background jobs (`uninstallHook`). If a replay left background jobs, the
+hook waits for you to cancel them, and fails at the timeout. Then it
 deletes the operator and the testbed. `helm uninstall kubs-crds` keeps the
 CRDs and every scenario: delete them by hand with
 `kubectl delete crd replaytestbeds.kubs.bsc.es replayscenarios.kubs.bsc.es`.

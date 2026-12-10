@@ -32,8 +32,9 @@ no access to the Slurm pods. See [Set up the connection](#set-up-the-connection)
 When a replay ends, after the teardown, it cancels its background jobs, the
 tail of the trace still running or pending, and only those: the jobs of its
 SSH user named `<prefix><row index>`. Before the next scenario starts, the
-testbed checks that none is left, and cancels any that a killed replay left
-behind. Then the operator
+testbed checks that none is left. If a killed replay left some, the testbed
+holds the next scenario and says so in its `Cleaning` condition, until you
+cancel them. It never cancels anything itself. Then the operator
 starts a replay Job, which reads the trace and submits each row at its
 arrival time, counted from `from`: a job that arrived 90 s after `from` in
 the trace is submitted 90 s after the replay starts. It stops after
