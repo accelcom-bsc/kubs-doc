@@ -94,6 +94,24 @@ replay:
   files, such as the uid of a user who reads the PVC from outside. Empty: the
   nonroot user of the image (65532). Since 0.6.1.
 
+## Uninstall hook
+
+```yaml
+uninstallHook:
+  enabled: true
+  timeout: 4m
+```
+
+- `uninstallHook.enabled`: before `helm uninstall` removes the operator, a
+  Job ends the scenarios that have not finished and waits until their
+  teardown has run and Slurm is empty. Finished scenarios stay. Without it,
+  a running replay loses its permissions, its teardown does not run and its
+  jobs stay in Slurm.
+- `uninstallHook.timeout`: how long the Job waits. Past it, the uninstall
+  stops before removing kubs: run it again, or skip the hook with
+  `helm uninstall --no-hooks`. Over 4m, also pass `helm uninstall --timeout`,
+  which is 5m by default.
+
 ## Operator
 
 ```yaml

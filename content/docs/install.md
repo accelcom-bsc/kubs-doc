@@ -33,7 +33,14 @@ helm install kubs charts/kubs --namespace kubs
 kubectl -n kubs get replaytestbed kubs    # wait for READY True
 ```
 
+Install kubs once per namespace, each install for its own Slurm cluster:
+the chart refuses a second install in a namespace that has one. Do not point
+two installs at the same Slurm cluster, since each empties it before its
+scenarios.
+
 To upgrade, upgrade `kubs-crds` first, then `kubs`. `helm uninstall kubs`
+first ends the scenarios that have not finished and waits up to 4 minutes
+until their teardown has run and Slurm is empty (`uninstallHook`). Then it
 deletes the operator and the testbed. `helm uninstall kubs-crds` keeps the
 CRDs and every scenario: delete them by hand with
 `kubectl delete crd replaytestbeds.kubs.bsc.es replayscenarios.kubs.bsc.es`.

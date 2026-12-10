@@ -22,13 +22,25 @@ not check it. A script can cancel every job, drain nodes or delete files, and
 kubs does not undo it when the scenario ends.
 {{< /callout >}}
 
-Whoever can create a `ReplayScenario` can run anything in the login pod. On a
-shared cluster, grant that only to those who can already use the login pod.
+Whoever can create a `ReplayScenario` can run anything in the login pod, as
+the user kubs runs there. That user is usually root, and can read the key that
+authenticates Slurm (munge or `slurm.key`). So creating a scenario is close to
+being a Slurm administrator: a script, or an sbatch trigger with `--uid`, can
+act as any Slurm user and run jobs as root on the compute nodes. Grant the
+right to create scenarios only to those you would trust with that.
 
 ## Permissions
 
-- The operator reads and runs commands in the Slurm login pod (`pods/exec`
-  in its namespace) and manages Jobs, its testbed and the scenarios in
-  the install namespace. The chart creates these roles: see
+- The operator and the replay Jobs run commands in the Slurm login pod. For
+  that they may list pods and exec into them in its namespace. Kubernetes
+  cannot limit exec to the login pod, so they may exec into **every** pod of
+  that namespace. With Slinky, slurmctld, slurmdbd and the accounting
+  database live in the same namespace. When you can, put the login pod in a
+  namespace of its own.
+- Anyone who can create a pod in the install namespace can run it with the
+  service account of the replay, and so exec into those pods. Let only
+  trusted users create pods there.
+- In the install namespace, the operator manages Jobs, its testbed and the
+  scenarios, and lists pods. The chart creates these roles: see
   `charts/kubs/README.md`.
 - The pods of kubs pass the restricted Pod Security Standard.
