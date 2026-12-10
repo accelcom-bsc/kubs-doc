@@ -126,4 +126,4 @@ kubs writes the status: you do not set it in your YAML. Read it with
 | `submitted` | Jobs of the trace sent to Slurm. |
 | `triggers` | Triggers that ran: `name`, `jobId` (sbatch) and `traceTime`. |
 | `finishedAt` | When the scenario left `Running`. |
-| `conditions` | `TeardownFailed` when a teardown step failed: Slurm may not be as the setup found it. |
+| `conditions` | `TeardownFailed` when a teardown step failed: Slurm may not be as the setup found it. `Cleaned`, written when the replay ends: true once Slurm lists none of its background jobs, false with the reason when it could not cancel them. A replay killed before the end leaves none, and the testbed cancels what is left before the next scenario. |
