@@ -48,8 +48,8 @@ testbed:
 
 - `testbed.ssh.host`, `testbed.ssh.port`: the SSH host where the Slurm
   commands run (port 22 by default). Required.
-- `testbed.ssh.user`: the user kubs runs as. It must be able to cancel every
-  job. Required.
+- `testbed.ssh.user`: the user kubs runs as. Any user that may submit jobs.
+  Required.
 - `testbed.ssh.secretName`: Secret of type `kubernetes.io/ssh-auth` in the
   release namespace, `kubs-ssh` by default, with `ssh-privatekey` and `known_hosts`. The operator
   may read only this Secret. See
@@ -109,7 +109,7 @@ uninstallHook:
 
 - `uninstallHook.enabled`: before `helm uninstall` removes the operator, a
   Job ends the scenarios that have not finished and waits until their
-  teardown has run and Slurm is empty. Finished scenarios stay. Without it,
+  teardown has run and their background jobs are cancelled. Finished scenarios stay. Without it,
   a running replay loses its permissions, its teardown does not run and its
   jobs stay in Slurm.
 - `uninstallHook.timeout`: how long the Job waits. Past it, the uninstall
@@ -130,6 +130,6 @@ operator:
       memory: 256Mi
 ```
 
-- `operator.leaderElect`: one active replica at a time, so two never empty
+- `operator.leaderElect`: one active replica at a time, so two never clean
   Slurm at once.
 - `operator.resources`: resources of the operator pod.

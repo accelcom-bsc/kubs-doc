@@ -30,13 +30,13 @@ What you write in the YAML you apply.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `trace` | [TraceSource](#tracesource) | required | The trace to replay. |
-| `from` | duration | start of the trace | Trace time where the replay starts. Earlier rows are not submitted and Slurm starts empty. Cannot be negative. |
+| `from` | duration | start of the trace | Trace time where the replay starts. Earlier rows are not submitted, so none of their jobs are in Slurm. Cannot be negative. |
 | `startAt` | RFC 3339 time | | As `from`, in time of the original log. Needs a trace with a `submit_time` column. At most one of `from` and `startAt`. |
 | `duration` | duration | up to the last arrival | Trace time to replay after `from`. Longer than the trace keeps recording the queue after the last arrival. |
-| `replace` | bool | `false` | End every unfinished scenario created before this one, empty Slurm and run this one, even if it then fails. Without it, the scenario waits in the queue. |
+| `replace` | bool | `false` | End every unfinished scenario created before this one, cancel their background jobs and run this one, even if it then fails. Without it, the scenario waits in the queue. |
 | `submission` | [Submission](#submission) | `{}` | The sbatch options of the replayed jobs. |
 | `triggers` | [][Trigger](#trigger) | | Actions of the experiment, at most 32. A trigger that fails fails the scenario. |
-| `setup` | [][Step](#step) | | Steps run in order before the replay, on an empty Slurm, at most 16. The first that fails fails the scenario before any job is submitted. |
+| `setup` | [][Step](#step) | | Steps run in order before the replay, at most 16, such as a check that every node is up or that no other job is left. The first that fails fails the scenario before any job is submitted. |
 | `teardown` | [][Step](#step) | | Steps run in order when the replay ends, whatever its result, at most 16. Every step runs. A failure sets the `TeardownFailed` condition without changing the phase. |
 
 ### TraceSource
@@ -47,7 +47,7 @@ Exactly one of the two.
 |---|---|---|
 | `configMap.name` | string | ConfigMap of the scenario namespace. Up to 1 MiB. The trace is checked before the scenario takes the testbed. |
 | `configMap.key` | string | Key of the trace. Default `trace.csv`. |
-| `pvc.claimName` | string | PVC of the scenario namespace, mounted read-only. The trace is checked when the replay starts, after Slurm was emptied. |
+| `pvc.claimName` | string | PVC of the scenario namespace, mounted read-only. The trace is checked when the replay starts, after the testbed cleaned the background jobs of the previous scenario. |
 | `pvc.path` | string | Path of the trace in the volume, relative, without `..`. |
 
 ### Submission

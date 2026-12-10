@@ -77,8 +77,8 @@ kubs            0       4      0         1m
 ```
 
 {{< callout type="warning" >}}
-Between scenarios kubs cancels every job in the cluster. Use a Slurm cluster
-that exists for experiments, not one with other users.
+Between scenarios kubs cancels only its own background jobs. A `shell` action
+runs any script as the SSH user: read [Security](../../security) first.
 {{< /callout >}}
 {{< /tab >}}
 
@@ -139,7 +139,8 @@ kubectl -n kubs apply -f examples/hello-world/scenario.yaml
 kubectl -n kubs get replayscenario hello-world -w
 ```
 
-The scenario waits for the testbed, which empties Slurm, then replays the
+The scenario waits for the testbed, which cancels the background jobs left
+by a previous scenario, then replays the
 trace. `SUBMITTED` counts the background jobs:
 
 ```console

@@ -5,9 +5,12 @@ weight: 8
 
 ## What kubs does in Slurm
 
-- **Between scenarios, it cancels every job in the cluster**, of any user,
-  so the next trace starts from an empty queue. Run kubs on a Slurm cluster
-  that exists for the experiments, not on one with other users.
+- **Between scenarios, it cancels the background jobs of its SSH user**: the
+  jobs named `<prefix><row index>`. It never cancels other jobs, of the
+  experiment or of other users. A scenario that needs an empty Slurm checks
+  it in its `setup`, and cancels its own jobs in its `teardown`. Other users
+  share the nodes with the replay, so for clean results run kubs on a Slurm
+  cluster that exists for the experiments.
 - While a scenario is active, it only submits jobs and reads the queue and
   the accounting.
 - It never drains or changes nodes or partitions, and never touches

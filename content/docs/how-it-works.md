@@ -29,8 +29,9 @@ no access to the Slurm pods. See [Set up the connection](#set-up-the-connection)
 
 ## How it submits the jobs
 
-When a scenario starts, the operator first empties Slurm: it cancels every
-job and waits until the queue is empty, so the trace starts from 0. Then it
+When a scenario starts, the operator first cancels the background jobs of
+the previous scenario, and only those: the jobs of its SSH user named
+`<prefix><row index>`. It waits until none is listed. Then it
 starts a replay Job, which reads the trace and submits each row at its
 arrival time, counted from `from`: a job that arrived 90 s after `from` in
 the trace is submitted 90 s after the replay starts. It stops after
@@ -79,9 +80,8 @@ samples the partition all the time and exports it as Prometheus metrics. See
 
 - The Slurm commands on the `PATH` of the user, set up for the cluster, with
   `bash` and `timeout`.
-- A user that may cancel every job, since kubs empties the cluster between
-  scenarios: root, the `SlurmUser`, or a user with the `Operator` admin level
-  (`sacctmgr modify user <name> set adminlevel=Operator`).
+- A user that may submit jobs. kubs cancels only the background jobs of this
+  user, so it needs no admin level.
 - The public key of kubs in that user's `authorized_keys`.
 
 ### The Secret

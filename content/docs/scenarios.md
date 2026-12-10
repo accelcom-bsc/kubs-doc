@@ -41,15 +41,16 @@ spec:
   the replay ends at the last arrival. With a longer one, it keeps recording
   the queue after the last arrival.
 
-A scenario that starts inside the trace starts on an empty Slurm: the jobs
-that would be running or pending at that instant are missing. To study the
+A scenario that starts inside the trace submits none of the earlier rows:
+the jobs that would be running or pending at that instant are missing. To study the
 queue at some instant, start a while before it. Long jobs in the trace need a
 longer warm-up.
 
 A scenario whose trace cannot be read, or whose `from` is past the end of the
 trace, fails with the reason. With a ConfigMap it fails at once and does not
 take the testbed. With a PVC the operator only checks that the claim exists:
-the file is read when the replay starts, after Slurm has been emptied.
+the file is read when the replay starts, after the testbed has cleaned the
+background jobs of the previous scenario.
 
 ## Triggers
 
@@ -83,14 +84,30 @@ scenario when it runs.
 `setup` and `teardown` are shell steps run in order before and after the
 replay, for what the experiment needs Slurm to be.
 
-- **A setup step checks**, such as every node being up. The setup runs on an
-  empty Slurm, and a failed step fails the scenario before any job is
-  submitted.
-- **A teardown step restores**, such as resuming a node a fault drained. The
-  teardown runs whatever the result, before the testbed cancels the jobs, and
+- **A setup step checks**, such as every node being up, or waits, such as
+  for an empty partition when the experiment needs one. A failed step fails
+  the scenario before any job is submitted.
+- **A teardown step restores**, such as cancelling the jobs of the
+  experiment or resuming a node a fault drained. The testbed cancels only
+  the background jobs, so the teardown cancels the rest. It runs whatever
+  the result, before the testbed cancels the background jobs, and
   in the grace period of the pod when the scenario is replaced. A failed
   teardown step sets the `TeardownFailed` condition and leaves the phase
   alone.
+
+```yaml
+setup:
+  - name: slurm-empty          # wait up to 5 minutes for an empty partition
+    shell:
+      timeout: 5m
+      script: |
+        until [ -z "$(squeue -h -p compute -o %i)" ]; do sleep 10; done
+teardown:
+  - name: cancel-probe
+    shell:
+      script: |
+        [ -z "${KUBS_JOB_probe:-}" ] || scancel "$KUBS_JOB_probe"
+```
 
 A teardown cannot run if the pod dies at once, such as a force-deleted pod or
 a failed node, so the next setup should check rather than trust it. The
@@ -112,5 +129,5 @@ before you use it on a shared cluster.
 
 A scenario created while another runs waits, and the oldest waiting runs
 next. One with `replace: true` ends the running one and the queue, and
-empties Slurm, even if it then fails: replacing says the old runs are no
+cancels their background jobs, even if it then fails: replacing says the old runs are no
 longer wanted.
