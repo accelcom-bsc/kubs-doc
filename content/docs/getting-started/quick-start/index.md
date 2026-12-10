@@ -3,39 +3,55 @@ title: "Quick start: hello world"
 weight: 1
 ---
 
-This guide runs the smallest useful kubs experiment on a local test cluster:
+This guide runs the smallest useful kubs experiment:
 
-- a Slurm cluster of 4 nodes in Kind, with Slinky,
+- a Slurm cluster of 4 nodes,
 - a 30 s trace of short background jobs that arrive every few seconds,
 - one job of our own, `hello`, that enters at second 15, takes 1 node and
   prints `hello world`.
 
-At the end you get a figure of the run and, if you install the monitoring,
-the same run in Grafana. It takes about 15 minutes, most of it bringing the
-cluster up.
+At the end you get a figure of the run and, with monitoring, the same run in
+Grafana.
 
-## Requirements
+Clone the [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs)
+and run every command from its root. The examples and scripts of this guide
+are there.
+
+## 1. A cluster with kubs
+
+{{< tabs >}}
+
+{{< tab name="Local cluster" >}}
+If you have no cluster, the repository brings up a local test cluster: Kind with Slinky, and kubs. It takes about 15 minutes.
+
+Requirements:
 
 - Docker, with some 8 GB of free memory.
 - [Nix](https://nixos.org/download/), which brings the rest of the tools
-  (`kind`, `helm`, `kubectl`, Go, `just`). Without Nix, install those by hand.
+  (`kind`, `helm`, `kubectl`, Go, `just`). Without Nix, install those by
+  hand.
 
-Clone the [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs)
-and run every command from its root, inside `nix develop`. The test
-cluster has its own kubeconfig, so `~/.kube/config` is not touched:
+Run every command inside `nix develop`, from the root of the repository:
 
 ```sh
 nix develop
+just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
+just cluster-monitoring    # optional: Prometheus and Grafana (minutes)
+just cluster-deploy 0.6.1  # installs kubs 0.6.1 from the published images
+```
+
+The test cluster has its own kubeconfig, in the repository, so
+`~/.kube/config` is not touched. `just` finds it alone, but `kubectl` needs
+it:
+
+```sh
 export KUBECONFIG=$PWD/.kube/kind-kubs
 ```
 
-## 1. Bring the cluster up
-
-```sh
-just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
-just cluster-monitoring    # optional: Prometheus and Grafana (minutes)
-just cluster-deploy        # builds the kubs images and installs the chart
-```
+{{< callout type="info" >}}
+Run this `export` again in every new terminal, or `kubectl` tries
+`localhost:8080` and fails.
+{{< /callout >}}
 
 The testbed is the Slurm cluster as kubs sees it. Check it sees the 4 nodes:
 
@@ -44,6 +60,29 @@ $ kubectl -n kubs get replaytestbed kubs
 NAME   ACTIVE   ALLOC   IDLE   PENDING   AGE
 kubs            0       4      0         1m
 ```
+{{< /tab >}}
+
+{{< tab name="Your cluster" >}}
+If you have a Kubernetes cluster, it needs [Slinky](https://github.com/SlinkyProject)
+installed, with a login set and accounting, and a Slurm partition of at
+least 3 nodes. 4 nodes give the results shown in this guide.
+
+Install kubs as [Install](../../install) explains, then check that the
+testbed sees the Slurm nodes:
+
+```console
+$ kubectl -n kubs get replaytestbed kubs
+NAME   ACTIVE   ALLOC   IDLE   PENDING   AGE
+kubs            0       4      0         1m
+```
+
+{{< callout type="warning" >}}
+Between scenarios kubs cancels every job in the cluster. Use a Slurm cluster
+that exists for experiments, not one with other users.
+{{< /callout >}}
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## 2. The experiment
 
@@ -145,21 +184,59 @@ JobID           JobName   NNodes      State              Submit               St
 ```
 
 Its output is on the node that ran it, in `/tmp`, the working directory of
-the submission. Node `compute-3` is the pod `slurm-compute-compute-3`:
+the submission. On the local test cluster, node `compute-3` is the pod
+`slurm-compute-compute-3`. On another cluster the pod names depend on its
+Slinky install:
 
 ```console
 $ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /tmp/slurm-27.out
 hello world from compute-3
 ```
 
-## 5. The figure of the run
+## 5. The results of the run
 
-Copy the results of the run and draw them:
+Each scenario writes its results in a folder named after it, `hello-world/`:
+
+| File | Content |
+|---|---|
+| `submit-log.jsonl` | each job of the trace submitted, with its job id |
+| `triggers.jsonl` | each trigger, with its job id |
+| `queue.jsonl` | the queue samples |
+| `sacct-background.txt` | Slurm accounting of the jobs of the trace |
+| `sacct-others.txt` | Slurm accounting of the other jobs, `hello` here |
+| `meta.json` | the configuration, start and end of the run |
+
+{{< tabs >}}
+
+{{< tab name="Local cluster" >}}
+The folder is already on your machine, in `runs/hello-world/` of the
+repository: the test cluster writes the results there as the scenario runs,
+and the files are yours. Draw the run:
 
 ```sh
-just cluster-fetch hello-world runs/hello-world
 just plot runs/hello-world        # writes runs/hello-world/queue.png
 ```
+{{< /tab >}}
+
+{{< tab name="Your cluster" >}}
+kubs keeps the results in the PVC named in the chart value
+`replay.resultsPVC`. The folder is `hello-world/`, at the root of that
+volume. Without that value, the results are lost with the replay pod.
+
+Copy the folder `hello-world/` from the volume to your machine, in the way
+you reach that storage (a mount of the volume, or a pod that mounts the PVC
+and `kubectl cp`). If you read the volume from outside the cluster, set
+`replay.runAsUser` to your uid so the files are yours.
+
+Then draw it with the plot script of the repository (Python 3 with
+matplotlib and numpy):
+
+```sh
+python3 scripts/plot_run.py hello-world/   # writes hello-world/queue.png
+```
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ![Nodes allocated and nodes requested by pending jobs over the 40 s of the run](hello-world.png)
 
@@ -167,15 +244,16 @@ The top panel is the nodes allocated, the bottom one the nodes requested by
 pending jobs. The 4 nodes are full from second 11, so `hello` waits about 4 s
 in the queue (light blue) before it runs for 10 s on 1 node (dark blue).
 
-`runs/hello-world` also has the raw data: `submit-log.jsonl` (each
-submission), `triggers.jsonl`, `queue.jsonl` (queue samples) and the `sacct`
-of the background jobs and of the other jobs.
-
 ## 6. Grafana (optional)
 
-With `just cluster-monitoring` installed before `just cluster-deploy`, kubs
-also exports its metrics and a dashboard. By default the testbed samples the
-queue every 15 s, which is too slow for a 30 s run. Sample every 2 s:
+kubs exports Prometheus metrics and a Grafana dashboard. By default the
+testbed samples the queue every 15 s, which is too slow for a 30 s run, so
+sample every 2 s.
+
+{{< tabs >}}
+
+{{< tab name="Local cluster" >}}
+It needs `just cluster-monitoring` before `just cluster-deploy`. Then:
 
 ```sh
 helm upgrade kubs charts/kubs -n kubs --reuse-values \
@@ -185,17 +263,47 @@ kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 ```
 
 Open <http://localhost:3000> (user `admin`, password `admin`), dashboard
-"kubs: Slurm queue", and run the scenario again (step 3, after
-`kubectl -n kubs delete replayscenario hello-world`).
+"kubs: Slurm queue".
+{{< /tab >}}
+
+{{< tab name="Your cluster" >}}
+It needs the Prometheus Operator and a Grafana with the dashboard sidecar.
+Turn on the ServiceMonitor and the dashboard, with the labels your
+Prometheus and Grafana look for (see [Helm values](../../reference/helm-values)):
+
+```sh
+helm upgrade kubs charts/kubs -n kubs --reuse-values \
+  --set serviceMonitor.enabled=true --set grafanaDashboard.enabled=true \
+  --set testbed.queueInterval=2s \
+  --set serviceMonitor.interval=2s --set serviceMonitor.scrapeTimeout=2s
+```
+
+Open the dashboard "kubs: Slurm queue" in your Grafana.
+{{< /tab >}}
+
+{{< /tabs >}}
+
+Run the scenario again to see it live: delete it and apply it again (step 3).
+The dashboard after the run:
 
 ![The kubs dashboard in Grafana after the run](hello-world-grafana.png)
 
 ## 7. Clean up
 
+A finished scenario stays as the record of its run, like a finished Job, and
+holds nothing: another scenario can run next to it. Delete it only to run it
+again with the same name:
+
 ```sh
 kubectl -n kubs delete replayscenario hello-world
 kubectl -n kubs delete configmap hello-world
-just cluster-down                 # deletes the Kind cluster
+```
+
+On the local cluster, delete the whole cluster when you are done. The
+results stay in `runs/`:
+
+```sh
+just cluster-down
 ```
 
 ## Next

@@ -37,7 +37,8 @@ tree:
 nix develop
 just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes
 just cluster-monitoring    # optional: Prometheus and Grafana
-just cluster-deploy        # builds the kubs images and installs the chart
+just cluster-deploy 0.6.1  # kubs 0.6.1 from the published images
+# or: just cluster-deploy  # builds kubs from the working tree
 ```
 
 The [quick start](../getting-started/quick-start) runs a first scenario on it.
