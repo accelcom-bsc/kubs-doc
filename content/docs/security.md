@@ -40,9 +40,6 @@ right to create scenarios only to those you would trust with that.
 - Anyone who can create a pod in the install namespace can mount that
   Secret, and so act as the Slurm user of kubs. Let only trusted users create
   pods there.
-- With the older `testbed.login` access, the operator and the replay Jobs
-  may exec into **every** pod of the login pod's namespace, since Kubernetes
-  cannot limit exec to one pod.
 - In the install namespace, the operator manages Jobs, its testbed and the
   scenarios, and lists pods. The chart creates these roles: see
   `charts/kubs/README.md`.

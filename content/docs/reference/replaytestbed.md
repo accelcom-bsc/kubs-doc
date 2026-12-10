@@ -26,7 +26,6 @@ next `helm upgrade` puts the values back.
 | `ssh.port` | `testbed.ssh.port` | Its port, 22 by default. |
 | `ssh.user` | `testbed.ssh.user` | The user kubs runs as. It must be able to cancel every job. |
 | `ssh.secretName` | `testbed.ssh.secretName` | Secret of type `kubernetes.io/ssh-auth` with `ssh-privatekey` and `known_hosts`. kubs does not connect to a host whose key is not there. |
-| `login` | `testbed.login` | The older access through `kubectl exec` into a login pod. Set `ssh` or `login`, not both. It will be removed. |
 | `partition` | `testbed.partition` | Partition the scenarios load and the queue state counts. |
 | `jobPrefix` | `testbed.jobPrefix` | The replayed jobs are named `<prefix><row index>`, which tells them from other jobs. |
 | `queueInterval` | `testbed.queueInterval` | How often the queue state and the metrics are refreshed. |

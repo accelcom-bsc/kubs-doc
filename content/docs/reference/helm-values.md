@@ -37,9 +37,9 @@ named after the release, with these values. See
 ```yaml
 testbed:
   ssh:
-    host: slurm-login.slurm.svc.cluster.local
-    port: 2222
-    user: root
+    host: ""
+    port: 22
+    user: ""
     secretName: kubs-ssh
   partition: compute
   jobPrefix: bg
@@ -47,16 +47,13 @@ testbed:
 ```
 
 - `testbed.ssh.host`, `testbed.ssh.port`: the SSH host where the Slurm
-  commands run (port 22 by default).
+  commands run (port 22 by default). Required.
 - `testbed.ssh.user`: the user kubs runs as. It must be able to cancel every
-  job.
+  job. Required.
 - `testbed.ssh.secretName`: Secret of type `kubernetes.io/ssh-auth` in the
-  release namespace, with `ssh-privatekey` and `known_hosts`. The operator
+  release namespace, `kubs-ssh` by default, with `ssh-privatekey` and `known_hosts`. The operator
   may read only this Secret. See
   [Set up the connection](../../how-it-works#set-up-the-connection).
-- `testbed.login.namespace`, `testbed.login.selector`: the older access
-  through `kubectl exec` into a login pod, used when `testbed.ssh.host` is
-  empty. It will be removed.
 - `testbed.partition`: partition the scenarios submit to and whose nodes the
   queue state counts.
 - `testbed.jobPrefix`: prefix of the names of the replayed jobs.
