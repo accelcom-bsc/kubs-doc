@@ -90,7 +90,7 @@ replay, for what the experiment needs Slurm to be.
 - **A teardown step restores**, such as cancelling the jobs of the
   experiment or resuming a node a fault drained. The testbed cancels only
   the background jobs, so the teardown cancels the rest. It runs whatever
-  the result, before the testbed cancels the background jobs, and
+  the result, before the replay cancels its background jobs, and
   in the grace period of the pod when the scenario is replaced. A failed
   teardown step sets the `TeardownFailed` condition and leaves the phase
   alone.

@@ -14,9 +14,10 @@ per install, named after the release.
 - **One scenario at a time.** It decides which scenario is active. A scenario
   created while another runs waits in a queue, and the oldest waiting runs
   next.
-- **No background jobs left between scenarios.** Before a scenario starts,
-  it cancels the background jobs of the previous one, and waits until none
-  is left. Other jobs are the scenario's to handle in its setup and
+- **No background jobs left between scenarios.** Each replay cancels its
+  own background jobs when it ends. Before a scenario starts, the testbed
+  checks that none is left, and cancels any that a killed replay left
+  behind. Other jobs are the scenario's to handle in its setup and
   teardown.
 - **The queue state.** It samples the partition every `testbed.queueInterval`
   and reports it in its `status` and as Prometheus metrics, whether a

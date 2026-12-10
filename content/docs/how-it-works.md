@@ -29,9 +29,11 @@ no access to the Slurm pods. See [Set up the connection](#set-up-the-connection)
 
 ## How it submits the jobs
 
-When a scenario starts, the operator first cancels the background jobs of
-the previous scenario, and only those: the jobs of its SSH user named
-`<prefix><row index>`. It waits until none is listed. Then it
+When a replay ends, after the teardown, it cancels its background jobs, the
+tail of the trace still running or pending, and only those: the jobs of its
+SSH user named `<prefix><row index>`. Before the next scenario starts, the
+testbed checks that none is left, and cancels any that a killed replay left
+behind. Then the operator
 starts a replay Job, which reads the trace and submits each row at its
 arrival time, counted from `from`: a job that arrived 90 s after `from` in
 the trace is submitted 90 s after the replay starts. It stops after
