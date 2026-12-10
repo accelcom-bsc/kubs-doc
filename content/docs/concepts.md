@@ -1,0 +1,61 @@
+---
+title: Concepts
+weight: 2
+---
+
+kubs adds two resources in `kubs.bsc.es/v1alpha1` and one operator. One
+install drives one Slurm cluster.
+
+## ReplayTestbed
+
+The Slurm cluster of an install. The operator creates it from the chart
+values, one per install, and puts its spec back if it is edited.
+
+- **One scenario at a time.** It decides which scenario is active. A scenario
+  created while another runs waits in a queue, and the oldest waiting runs
+  next.
+- **An empty queue for each scenario.** Before a scenario starts, it cancels
+  every job in the cluster, so the trace starts from an empty queue. It
+  waits until no job is left.
+- **The queue state.** It samples the partition every `testbed.queueInterval`
+  and reports it in its `status` and as Prometheus metrics, whether a
+  scenario runs or not.
+
+It never drains or changes nodes or partitions, and never touches
+priorities, QOS or `AdminComment`.
+
+```console
+$ kubectl -n kubs get replaytestbed kubs
+NAME   ACTIVE   ALLOC   IDLE   PENDING   AGE
+kubs            0       4      0         5d9h
+```
+
+## ReplayScenario
+
+One run of a trace, created in the install namespace. It names:
+
+- the trace, in a ConfigMap or a PVC,
+- where in the trace to start (`from` in trace time, or `startAt` in log
+  time) and how much of it to replay (`duration`),
+- the `sbatch` options of the replayed jobs,
+- the actions of the experiment: triggers, setup and teardown steps.
+
+The operator runs it as a Job that submits the jobs through the Slinky login
+pod. See [Scenarios](../scenarios) for every field.
+
+```console
+$ kubectl -n kubs get replayscenario
+NAME          PHASE       TRACE TIME      SUBMITTED   AGE
+hello-world   Succeeded   40.098384213s   9           44s
+```
+
+A scenario goes through `Pending` (waiting for the testbed), `Running`, and
+ends as `Succeeded`, `Failed` or `Superseded` (replaced by another one).
+
+## Not a simulator
+
+kubs is an emulator. The scheduler is the real Slurm, with its backfill,
+priorities and limits. The nodes are Slinky pods and the jobs sleep for the
+runtime of the trace. Two runs of the same trace differ, because Slurm makes
+its decisions on real time: conclusions come from repetitions, not from one
+run.

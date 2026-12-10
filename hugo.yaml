@@ -1,0 +1,43 @@
+baseURL: https://accelcom-bsc.github.io/kubs-doc/
+languageCode: en-us
+title: kubs
+
+module:
+  imports:
+    - path: github.com/imfing/hextra
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+
+enableGitInfo: true
+
+menu:
+  main:
+    - name: Docs
+      pageRef: /docs
+      weight: 1
+    - name: Search
+      weight: 2
+      params:
+        type: search
+    - name: GitLab
+      weight: 3
+      url: https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs
+      params:
+        icon: gitlab
+
+params:
+  description: A workload emulator for Slurm on Kubernetes.
+  navbar:
+    displayTitle: true
+    displayLogo: false
+  footer:
+    displayCopyright: true
+    displayPoweredBy: true
+  editURL:
+    enable: true
+    base: https://github.com/accelcom-bsc/kubs-doc/edit/main/content
