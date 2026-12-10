@@ -5,9 +5,18 @@ weight: 3
 
 ## Requirements
 
-- A Kubernetes cluster with [Slinky](https://github.com/SlinkyProject)
-  installed, with a login set (kubs runs Slurm commands in the login pod) and
-  accounting enabled (each run records `sacct`).
+- A Kubernetes cluster where kubs runs.
+- A Slurm cluster with accounting (each run records `sacct`), and a login pod
+  for it in that Kubernetes cluster: a pod where kubs runs `sbatch`, `squeue`,
+  `sinfo`, `sacct`, `scancel` and `scontrol`, set up for the Slurm cluster.
+  - With [Slinky](https://github.com/SlinkyProject), Slurm runs in the same
+    Kubernetes cluster and its login set is the login pod.
+  - For a Slurm outside Kubernetes, run a pod with the Slurm client, the
+    `slurm.conf` of the cluster and its munge key (or the auth it uses), that
+    reaches the controller. kubs has been tested on Slinky only.
+
+  Point kubs at the pod with `testbed.login.namespace` and
+  `testbed.login.selector`.
 - Helm 3 or later.
 
 ## Install the chart

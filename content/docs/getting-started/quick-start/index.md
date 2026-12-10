@@ -63,9 +63,10 @@ kubs            0       4      0         1m
 {{< /tab >}}
 
 {{< tab name="Your cluster" >}}
-If you have a Kubernetes cluster, it needs [Slinky](https://github.com/SlinkyProject)
-installed, with a login set and accounting, and a Slurm partition of at
-least 3 nodes. 4 nodes give the results shown in this guide.
+If you have a Slurm cluster, kubs needs a Kubernetes cluster to run in, and
+there a login pod for Slurm: the login set of
+[Slinky](https://github.com/SlinkyProject), or a pod with the Slurm client of
+your cluster. Slurm needs accounting and a partition of at least 3 nodes. 4 nodes give the results shown in this guide.
 
 Install kubs as [Install](../../install) explains, then check that the
 testbed sees the Slurm nodes:
@@ -185,8 +186,8 @@ JobID           JobName   NNodes      State              Submit               St
 
 Its output is on the node that ran it, in `/tmp`, the working directory of
 the submission. On the local test cluster, node `compute-3` is the pod
-`slurm-compute-compute-3`. On another cluster the pod names depend on its
-Slinky install:
+`slurm-compute-compute-3`. On your cluster, read `/tmp/slurm-27.out` on the
+node that ran the job, however you reach that node:
 
 ```console
 $ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /tmp/slurm-27.out
@@ -311,7 +312,7 @@ just cluster-down
 - [`examples/scenario.yaml`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/scenario.yaml) lists every field of
   a scenario: `from`, `startAt`, `replace`, and `shell` triggers.
 - [Concepts](../../concepts) explains how kubs works, and
-  [Install](../../install) how to install it next to an existing Slinky
+  [Install](../../install) how to install it next to an existing Slurm
   cluster.
 - `scripts/synth_trace.py` writes synthetic traces of any size, to replay
   instead of the hello world trace.

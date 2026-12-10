@@ -2,10 +2,15 @@
 title: Documentation
 ---
 
-kubs is a workload emulator for Slurm on Kubernetes. It runs next to a
-[Slinky](https://github.com/SlinkyProject) Slurm cluster and replays a
-workload trace by submitting its jobs to Slurm at their times. The scheduler
-is the real Slurm. The nodes and the jobs are emulated.
+kubs is a workload emulator for Slurm. It runs on Kubernetes and replays a
+workload trace by submitting its jobs to a Slurm cluster at their times. The
+scheduler is the real Slurm and the jobs of the trace are emulated.
+
+kubs reaches Slurm through a login pod: a pod with the Slurm commands set up
+for the cluster. The Slurm cluster can be a
+[Slinky](https://github.com/SlinkyProject) one, which has a login pod, or
+any Slurm with such a pod next to kubs. So far kubs has been tested on
+Slinky.
 
 Runs are not deterministic: compare repetitions, not single runs.
 

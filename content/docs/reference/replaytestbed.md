@@ -21,7 +21,7 @@ Written by the operator. Change it through the Helm values.
 
 | Field | Helm value | Description |
 |---|---|---|
-| `login.namespace` | `testbed.login.namespace` | Namespace of the Slinky login pod, where `sbatch`, `squeue` and `sinfo` run. |
+| `login.namespace` | `testbed.login.namespace` | Namespace of the Slurm login pod, where `sbatch`, `squeue` and `sinfo` run. |
 | `login.selector` | `testbed.login.selector` | Label selector of the login pod. It must match the login pods of one Slurm cluster only. |
 | `partition` | `testbed.partition` | Partition the scenarios load and the queue state counts. |
 | `jobPrefix` | `testbed.jobPrefix` | The replayed jobs are named `<prefix><row index>`, which tells them from other jobs. |

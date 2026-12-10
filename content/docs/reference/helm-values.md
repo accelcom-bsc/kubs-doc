@@ -48,7 +48,7 @@ testbed:
   queueInterval: 15s
 ```
 
-- `testbed.login.namespace`: namespace of the Slinky login pod. The operator
+- `testbed.login.namespace`: namespace of the Slurm login pod. The operator
   and the replay Jobs may list pods and exec into them there, and nothing
   else.
 - `testbed.login.selector`: label selector of the login pod. It must match

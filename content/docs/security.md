@@ -28,7 +28,7 @@ shared cluster, grant that only to those who can already use the login pod.
 ## Permissions
 
 - The operator reads and runs commands in the Slurm login pod (`pods/exec`
-  in the Slinky namespace) and manages Jobs, its testbed and the scenarios in
+  in its namespace) and manages Jobs, its testbed and the scenarios in
   the install namespace. The chart creates these roles: see
   `charts/kubs/README.md`.
 - The pods of kubs pass the restricted Pod Security Standard.

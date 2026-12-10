@@ -40,7 +40,7 @@ One run of a trace, created in the install namespace. It names:
 - the `sbatch` options of the replayed jobs,
 - the actions of the experiment: triggers, setup and teardown steps.
 
-The operator runs it as a Job that submits the jobs through the Slinky login
+The operator runs it as a Job that submits the jobs through the Slurm login
 pod. See [Scenarios](../scenarios) for every field.
 
 ```console
@@ -55,7 +55,8 @@ ends as `Succeeded`, `Failed` or `Superseded` (replaced by another one).
 ## Not a simulator
 
 kubs is an emulator. The scheduler is the real Slurm, with its backfill,
-priorities and limits. The nodes are Slinky pods and the jobs sleep for the
-runtime of the trace. Two runs of the same trace differ, because Slurm makes
+priorities and limits. The jobs sleep for the runtime of the trace, on
+whatever nodes the cluster has: real machines, or pods as in the local test
+cluster. Two runs of the same trace differ, because Slurm makes
 its decisions on real time: conclusions come from repetitions, not from one
 run.
