@@ -37,7 +37,7 @@ Run every command inside `nix develop`, from the root of the repository:
 nix develop
 just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
 just cluster-monitoring    # optional: Prometheus and Grafana (minutes)
-just cluster-deploy 0.6.1  # installs kubs 0.6.1 from the published images
+just cluster-deploy        # builds kubs from this checkout and installs it
 ```
 
 The test cluster has its own kubeconfig, in the repository, so
@@ -64,9 +64,8 @@ kubs            0       4      0         1m
 
 {{< tab name="Your cluster" >}}
 If you have a Slurm cluster, kubs needs a Kubernetes cluster to run in, and
-there a login pod for Slurm: the login set of
-[Slinky](https://github.com/SlinkyProject), or a pod with the Slurm client of
-your cluster. Slurm needs accounting and a partition of at least 3 nodes. 4 nodes give the results shown in this guide.
+an SSH host for Slurm that its pods reach: a login node, or the login pod of
+[Slinky](https://github.com/SlinkyProject). Slurm needs accounting and a partition of at least 3 nodes. 4 nodes give the results shown in this guide.
 
 Install kubs as [Install](../../install) explains, then check that the
 testbed sees the Slurm nodes:
@@ -161,8 +160,9 @@ $ kubectl -n kubs get replayscenario hello-world -o jsonpath='{.status.triggers}
 [{"jobId":"27","name":"hello","traceTime":"15.000261237s"}]
 ```
 
-`sacct` in the Slurm login pod shows it among the background jobs (`bg0`,
-`bg1`...). The ids grow from one run to the next:
+`sacct` on the Slurm login node shows it among the background jobs (`bg0`,
+`bg1`...). The ids grow from one run to the next. On the local test cluster
+the login node is a pod:
 
 ```sh
 LOGIN=$(kubectl -n slurm get pod -l app.kubernetes.io/component=login -o name | head -1)
@@ -311,8 +311,8 @@ just cluster-down
 
 - [`examples/scenario.yaml`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/scenario.yaml) lists every field of
   a scenario: `from`, `startAt`, `replace`, and `shell` triggers.
-- [Concepts](../../concepts) explains how kubs works, and
-  [Install](../../install) how to install it next to an existing Slurm
-  cluster.
+- [How it works](../../how-it-works) explains how kubs reaches Slurm and
+  what the replayed jobs are, and [Install](../../install) how to install it
+  next to an existing Slurm cluster.
 - `scripts/synth_trace.py` writes synthetic traces of any size, to replay
   instead of the hello world trace.

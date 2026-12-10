@@ -1,6 +1,6 @@
 ---
 title: Scenarios
-weight: 4
+weight: 5
 ---
 
 A `ReplayScenario` is one run of a trace. The complete list of fields, with
@@ -61,7 +61,7 @@ the same clock as the trace.
   script is `script` (written in the scenario), `path` (a script already in
   the cluster) or a `--wrap` argument. kubs adds `--job-name=<name>` and the
   partition of the testbed unless `args` set them.
-- **`shell`** runs a bash script in the Slurm login pod, such as one that
+- **`shell`** runs a bash script on the SSH host of Slurm, such as one that
   injects a fault. It has a `timeout`, 1m by default and 30m at most.
 
 Triggers get these environment variables:
@@ -104,7 +104,7 @@ scenario is replaced, in a step or a trigger, is not cut: it ends on its own
 or at its timeout, so it never runs next to the following scenario.
 
 {{< callout type="warning" >}}
-`shell` runs anything in the Slurm login pod. Read [Security](../security)
+`shell` runs anything on the SSH host of Slurm. Read [Security](../security)
 before you use it on a shared cluster.
 {{< /callout >}}
 

@@ -40,8 +40,8 @@ One run of a trace, created in the install namespace. It names:
 - the `sbatch` options of the replayed jobs,
 - the actions of the experiment: triggers, setup and teardown steps.
 
-The operator runs it as a Job that submits the jobs through the Slurm login
-pod. See [Scenarios](../scenarios) for every field.
+The operator runs it as a Job that submits the jobs to Slurm over SSH. See
+[How it works](../how-it-works). See [Scenarios](../scenarios) for every field.
 
 ```console
 $ kubectl -n kubs get replayscenario

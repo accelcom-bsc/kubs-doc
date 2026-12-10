@@ -72,7 +72,7 @@ start of the replay and before its end.
 | `at` | duration | Trace time, from t = 0 of the trace like `from`. |
 | `submitAt` | RFC 3339 time | Log time. Needs a `submit_time` column. |
 | `sbatch` | [SbatchAction](#sbatchaction) | Submit a job. Slurm rejecting it fails the scenario. |
-| `shell` | [ShellAction](#shellaction) | Run a bash script in the Slurm login pod. A non-zero exit or a timeout fails the scenario. |
+| `shell` | [ShellAction](#shellaction) | Run a bash script on the SSH host of Slurm. A non-zero exit or a timeout fails the scenario. |
 
 The action runs with `KUBS_SCENARIO`, `KUBS_TRIGGER`, `KUBS_TRACE_TIME` (in
 seconds, 3 decimals) and `KUBS_JOB_<name>`, the job id of each sbatch trigger
@@ -86,13 +86,13 @@ The batch script is `script`, `path` or a `--wrap` argument in `args`.
 |---|---|---|
 | `args` | []string | sbatch arguments, at most 64. `--job-name=<trigger name>` and the partition of the testbed are added when missing. |
 | `script` | string | Batch script, passed on the standard input of sbatch. At most 64 KiB. |
-| `path` | string | Absolute path of a batch script already in the cluster, as the login pod sees it. Not with `script`. |
+| `path` | string | Absolute path of a batch script already in the cluster, as the SSH host sees it. Not with `script`. |
 
 ### ShellAction
 
-A bash script run in the Slurm login pod, next to the replay: the replay does
-not wait for it. **kubs runs it unchecked**, with the rights of the login
-pod. See [Security](../../security).
+A bash script run on the SSH host of Slurm, next to the replay: the replay does
+not wait for it. **kubs runs it unchecked**, as the SSH user of the
+testbed. See [Security](../../security).
 
 | Field | Type | Default | Description |
 |---|---|---|---|

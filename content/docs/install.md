@@ -1,22 +1,17 @@
 ---
 title: Install
-weight: 3
+weight: 4
 ---
 
 ## Requirements
 
 - A Kubernetes cluster where kubs runs.
-- A Slurm cluster with accounting (each run records `sacct`), and a login pod
-  for it in that Kubernetes cluster: a pod where kubs runs `sbatch`, `squeue`,
-  `sinfo`, `sacct`, `scancel` and `scontrol`, set up for the Slurm cluster.
-  - With [Slinky](https://github.com/SlinkyProject), Slurm runs in the same
-    Kubernetes cluster and its login set is the login pod.
-  - For a Slurm outside Kubernetes, run a pod with the Slurm client, the
-    `slurm.conf` of the cluster and its munge key (or the auth it uses), that
-    reaches the controller. kubs has been tested on Slinky only.
-
-  Point kubs at the pod with `testbed.login.namespace` and
-  `testbed.login.selector`.
+- A Slurm cluster with accounting (each run records `sacct`), and an SSH
+  host for it that the pods reach: a login node, or the login pod of
+  [Slinky](https://github.com/SlinkyProject). kubs has been tested on Slinky
+  only.
+- The SSH key and host keys of kubs in a Secret, and the `testbed.ssh`
+  values. See [Set up the connection](../how-it-works#set-up-the-connection).
 - Helm 3 or later.
 
 ## Install the chart
@@ -63,8 +58,8 @@ Then install `kubs-crds` and upgrade `kubs`. Use the namespace and release
 name of your install in place of `kubs`.
 {{< /callout >}}
 
-The `testbed` values name the Slurm cluster: the namespace and selector of
-its login pod, the partition and the job name prefix. To drive two Slurm
+The `testbed` values name the Slurm cluster: its SSH access, the partition
+and the job name prefix. To drive two Slurm
 clusters, install kubs twice, in two namespaces.
 
 The chart README (`charts/kubs/README.md`) lists the requirements,
@@ -80,8 +75,9 @@ tree:
 nix develop
 just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes
 just cluster-monitoring    # optional: Prometheus and Grafana
-just cluster-deploy 0.6.1  # kubs 0.6.1 from the published images
-# or: just cluster-deploy  # builds kubs from the working tree
+just cluster-deploy        # builds kubs from the working tree
+# or: just cluster-deploy VERSION  # the published images of a release,
+#                                  # from a checkout of that release
 ```
 
 The [quick start](../getting-started/quick-start) runs a first scenario on it.

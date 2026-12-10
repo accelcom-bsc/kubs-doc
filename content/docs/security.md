@@ -1,6 +1,6 @@
 ---
 title: Security
-weight: 7
+weight: 8
 ---
 
 ## What kubs does in Slurm
@@ -17,13 +17,13 @@ weight: 7
 
 {{< callout type="error" >}}
 **`shell` is dangerous,** in triggers and in setup and teardown steps. kubs
-runs the script as written, with the rights of the Slurm login pod, and does
-not check it. A script can cancel every job, drain nodes or delete files, and
+runs the script as written on the SSH host, as the user of the testbed, and
+does not check it. A script can cancel every job, drain nodes or delete files, and
 kubs does not undo it when the scenario ends.
 {{< /callout >}}
 
-Whoever can create a `ReplayScenario` can run anything in the login pod, as
-the user kubs runs there. That user is usually root, and can read the key that
+Whoever can create a `ReplayScenario` can run anything on the SSH host, as
+the user kubs runs there. If that user is root, it can read the key that
 authenticates Slurm (munge or `slurm.key`). So creating a scenario is close to
 being a Slurm administrator: a script, or an sbatch trigger with `--uid`, can
 act as any Slurm user and run jobs as root on the compute nodes. Grant the
@@ -31,15 +31,18 @@ right to create scenarios only to those you would trust with that.
 
 ## Permissions
 
-- The operator and the replay Jobs run commands in the Slurm login pod. For
-  that they may list pods and exec into them in its namespace. Kubernetes
-  cannot limit exec to the login pod, so they may exec into **every** pod of
-  that namespace. With Slinky, slurmctld, slurmdbd and the accounting
-  database live in the same namespace. When you can, put the login pod in a
-  namespace of its own.
-- Anyone who can create a pod in the install namespace can run it with the
-  service account of the replay, and so exec into those pods. Let only
-  trusted users create pods there.
+- The operator and the replay Jobs reach Slurm over SSH, with the key in
+  the Secret of the testbed. The operator may read only that Secret, and the
+  replay Jobs mount it read-only. Nothing of kubs has rights in the Slurm
+  namespace.
+- A Kubernetes Secret is not encrypted. In production keep the key in a
+  secret manager: see [Keep the key safe](../how-it-works#keep-the-key-safe).
+- Anyone who can create a pod in the install namespace can mount that
+  Secret, and so act as the Slurm user of kubs. Let only trusted users create
+  pods there.
+- With the older `testbed.login` access, the operator and the replay Jobs
+  may exec into **every** pod of the login pod's namespace, since Kubernetes
+  cannot limit exec to one pod.
 - In the install namespace, the operator manages Jobs, its testbed and the
   scenarios, and lists pods. The chart creates these roles: see
   `charts/kubs/README.md`.

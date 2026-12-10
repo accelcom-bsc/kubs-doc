@@ -36,19 +36,27 @@ named after the release, with these values. See
 
 ```yaml
 testbed:
-  login:
-    namespace: slurm
-    selector: app.kubernetes.io/component=login
+  ssh:
+    host: slurm-login.slurm.svc.cluster.local
+    port: 2222
+    user: root
+    secretName: kubs-ssh
   partition: compute
   jobPrefix: bg
   queueInterval: 15s
 ```
 
-- `testbed.login.namespace`: namespace of the Slurm login pod. The operator
-  and the replay Jobs may list pods and exec into them there, and nothing
-  else.
-- `testbed.login.selector`: label selector of the login pod. It must match
-  the login pod of a single Slurm cluster.
+- `testbed.ssh.host`, `testbed.ssh.port`: the SSH host where the Slurm
+  commands run (port 22 by default).
+- `testbed.ssh.user`: the user kubs runs as. It must be able to cancel every
+  job.
+- `testbed.ssh.secretName`: Secret of type `kubernetes.io/ssh-auth` in the
+  release namespace, with `ssh-privatekey` and `known_hosts`. The operator
+  may read only this Secret. See
+  [Set up the connection](../../how-it-works#set-up-the-connection).
+- `testbed.login.namespace`, `testbed.login.selector`: the older access
+  through `kubectl exec` into a login pod, used when `testbed.ssh.host` is
+  empty. It will be removed.
 - `testbed.partition`: partition the scenarios submit to and whose nodes the
   queue state counts.
 - `testbed.jobPrefix`: prefix of the names of the replayed jobs.

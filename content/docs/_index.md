@@ -6,11 +6,10 @@ kubs is a workload emulator for Slurm. It runs on Kubernetes and replays a
 workload trace by submitting its jobs to a Slurm cluster at their times. The
 scheduler is the real Slurm and the jobs of the trace are emulated.
 
-kubs reaches Slurm through a login pod: a pod with the Slurm commands set up
-for the cluster. The Slurm cluster can be a
-[Slinky](https://github.com/SlinkyProject) one, which has a login pod, or
-any Slurm with such a pod next to kubs. So far kubs has been tested on
-Slinky.
+kubs reaches Slurm over SSH, as a user would: on a login node of an HPC
+cluster, or on the login pod of a [Slinky](https://github.com/SlinkyProject)
+cluster. So far kubs has been tested on Slinky. See
+[How it works](how-it-works).
 
 Runs are not deterministic: compare repetitions, not single runs.
 
@@ -26,6 +25,7 @@ Real-World HPC Conditions* (Iserte et al.,
 {{< cards >}}
   {{< card link="getting-started/quick-start" title="Quick start" subtitle="A 30 s trace on a local 4-node cluster, with one job of your own." >}}
   {{< card link="concepts" title="Concepts" subtitle="The testbed, the scenario and what kubs does in Slurm." >}}
+  {{< card link="how-it-works" title="How it works" subtitle="The SSH connection to Slurm, how the jobs are submitted and what they are." >}}
   {{< card link="scenarios" title="Scenarios" subtitle="Traces, windows, triggers, setup and teardown." >}}
   {{< card link="results" title="Results" subtitle="Output files, metrics, the dashboard and the figure of a run." >}}
 {{< /cards >}}

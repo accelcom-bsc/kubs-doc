@@ -1,6 +1,6 @@
 ---
 title: Results
-weight: 6
+weight: 7
 ---
 
 ## Files of a run
@@ -21,12 +21,15 @@ Each scenario writes its results under `/out/<scenario>` of the results PVC
 The `sacct` files have the columns
 `JobID|JobName|State|Submit|Start|End|NNodes|NodeList`.
 
-To copy a run from the test cluster and draw it:
+On the local test cluster the results are already on your machine, in
+`runs/<scenario>` of the repository. Draw a run:
 
 ```sh
-just cluster-fetch hello-world runs/hello-world
 just plot runs/hello-world        # writes runs/hello-world/queue.png
 ```
+
+On another cluster, copy the folder from the PVC first, and draw it with
+`python3 scripts/plot_run.py <folder>`.
 
 The figure shows the nodes allocated (top) and the nodes requested by pending
 jobs (bottom) over trace time, with each job that is not part of the trace on

@@ -1,6 +1,6 @@
 ---
 title: Traces
-weight: 5
+weight: 6
 ---
 
 A trace is a CSV with one row per job of the original workload, in seconds:
