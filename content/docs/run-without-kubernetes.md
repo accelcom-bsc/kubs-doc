@@ -8,10 +8,10 @@ hand. It is the quick way to try a trace or a scenario on a Slurm cluster, or
 to debug one, with no Kubernetes and no install. It sends the same sbatch
 commands as the Job of the same scenario.
 
-What you lose without the operator: there is no queue of scenarios, no
-`status` and no metrics. Do not run two replays at once with the same user
-and job prefix: each one cancels the background jobs of the other when it
-ends.
+What you lose without the operator: the queue of scenarios and `replace`,
+which the testbed does, the `status` and the metrics. Do not run two replays
+at once with the same user and job prefix: each one cancels the background
+jobs of the other when it ends. To replace a run, stop it with Ctrl-C first.
 
 ## Get the binary
 
