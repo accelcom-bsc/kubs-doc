@@ -40,4 +40,4 @@ params:
     displayPoweredBy: true
   editURL:
     enable: true
-    base: https://github.com/accelcom-bsc/kubs-doc/edit/main/content
+    base: https://github.com/accelcom-bsc/kubs-doc/edit/master/content

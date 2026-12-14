@@ -1,9 +1,9 @@
-# Builds the site with Hugo and publishes it to GitHub Pages on each push to main.
+# Builds the site with Hugo and publishes it to GitHub Pages on each push to master.
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:

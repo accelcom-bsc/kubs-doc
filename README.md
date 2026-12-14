@@ -3,7 +3,7 @@
 The documentation site of [kubs](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs),
 a workload emulator for Slurm on Kubernetes. Built with
 [Hugo](https://gohugo.io/) and the [Hextra](https://imfing.github.io/hextra/)
-theme, published to GitHub Pages on each push to `main`.
+theme, published to GitHub Pages on each push to `master`.
 
 ## Run it locally
 
