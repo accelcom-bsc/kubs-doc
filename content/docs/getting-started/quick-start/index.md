@@ -3,88 +3,81 @@ title: "Quick start: hello world"
 weight: 1
 ---
 
-This guide runs the smallest useful kubs experiment:
+This guide runs the smallest useful kubs experiment with the `replay`
+binary, without Kubernetes:
 
-- a Slurm cluster of 4 nodes,
+- a Slurm partition of 4 nodes,
 - a 30 s trace of short background jobs that arrive every few seconds,
 - one job of our own, `hello`, that enters at second 15, takes 1 node and
   prints `hello world`.
 
-At the end you get a figure of the run and, with monitoring, the same run in
-Grafana.
+At the end you get the accounting of every job and a figure of the run.
 
-Clone the [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs)
-and run every command from its root. The examples and scripts of this guide
-are there.
+## 1. Get the binary and the example
 
-## 1. A cluster with kubs
-
-{{< tabs >}}
-
-{{< tab name="Local cluster" >}}
-If you have no cluster, the repository brings up a local test cluster: Kind with Slinky, and kubs. It takes about 15 minutes.
-
-Requirements:
-
-- Docker, with some 8 GB of free memory.
-- [Nix](https://nixos.org/download/), which brings the rest of the tools
-  (`kind`, `helm`, `kubectl`, Go, `just`). Without Nix, install those by
-  hand.
-
-Run every command inside `nix develop`, from the root of the repository:
+The binary needs Go 1.27 or newer to build:
 
 ```sh
-nix develop
-just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
-just cluster-monitoring    # optional: Prometheus and Grafana (minutes)
-just cluster-deploy        # builds kubs from this checkout and installs it
-```
-
-The test cluster has its own kubeconfig, in the repository, so
-`~/.kube/config` is not touched. `just` finds it alone, but `kubectl` needs
-it:
-
-```sh
-export KUBECONFIG=$PWD/.kube/kind-kubs
+go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@latest
+export PATH="$(go env GOPATH)/bin:$PATH"   # where go install puts it
+replay -h
 ```
 
 {{< callout type="info" >}}
-Run this `export` again in every new terminal, or `kubectl` tries
-`localhost:8080` and fails.
+If the shell says `replay: command not found`, the `export` is missing in
+that terminal: it only lasts for the terminal where you run it. Run it again
+in every new terminal, or add it to your `~/.bashrc`.
 {{< /callout >}}
 
-The testbed is the Slurm cluster as kubs sees it. Check it sees the 4 nodes:
+The binary is static, so you can copy it to a login node that has no Go.
 
-```console
-$ kubectl -n kubs get replaytestbed kubs
-NAME   ACTIVE   ALLOC   IDLE   PENDING   AGE
-kubs            0       4      0         1m
+The trace and the scenario of this guide are in the
+[kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs).
+Clone it and run every command from its root:
+
+```sh
+git clone https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
+cd kubs
 ```
+
+## 2. A Slurm cluster to run on
+
+The replay submits jobs to a real Slurm. It needs a partition of at least 3
+nodes, 4 for the results of this guide, with accounting.
+
+{{< tabs >}}
+
+{{< tab name="I have a Slurm cluster" >}}
+Any Slurm where you can submit jobs works. The guide uses the partition
+`compute`: if yours has another name, add `--partition <name>` to the
+`replay` commands.
 {{< /tab >}}
 
-{{< tab name="Your cluster" >}}
-If you have a Slurm cluster, kubs needs a Kubernetes cluster to run in, and
-an SSH host for Slurm that its pods reach: a login node, or the login pod of
-[Slinky](https://github.com/SlinkyProject). Slurm needs accounting and a partition of at least 3 nodes. 4 nodes give the results shown in this guide.
+{{< tab name="I have no Slurm" >}}
+The repository brings up a local Slurm of 4 nodes: Kind with
+[Slinky](https://github.com/SlinkyProject), Slurm on Kubernetes in Docker.
+It takes about 15 minutes and some 8 GB of free memory in Docker.
+[Nix](https://nixos.org/download/) brings the tools (`kind`, `helm`,
+`kubectl`, `just`):
 
-Install kubs as [Install](../../install) explains, then check that the
-testbed sees the Slurm nodes:
-
-```console
-$ kubectl -n kubs get replaytestbed kubs
-NAME   ACTIVE   ALLOC   IDLE   PENDING   AGE
-kubs            0       4      0         1m
+```sh
+nix develop
+just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes
+export KUBECONFIG=$PWD/.kube/kind-kubs
 ```
 
-{{< callout type="warning" >}}
-Between scenarios kubs cancels only its own background jobs. A `shell` action
-runs any script as the SSH user: read [Security](../../security) first.
-{{< /callout >}}
+The login node of this Slurm is a pod. Check that it sees the 4 nodes:
+
+```console
+$ kubectl -n slurm exec deployment/slurm-login -- sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+compute      up   infinite      4   idle compute-[0-3]
+```
 {{< /tab >}}
 
 {{< /tabs >}}
 
-## 2. The experiment
+## 3. The experiment
 
 The trace is [`examples/hello-world/trace.csv`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/hello-world/trace.csv).
 Each row is a job of the original workload: when it arrived (`t`, seconds),
@@ -102,8 +95,9 @@ t,nodes,runtime,user,requested
 ```
 
 The scenario is [`examples/hello-world/scenario.yaml`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/hello-world/scenario.yaml).
-It names the trace, how to submit it, and a trigger: our job, submitted at
-second 15 of the trace on the same clock as the background jobs.
+It is the manifest you would apply on Kubernetes, and the binary reads its
+`spec`: how to submit the trace, and a trigger, our job, submitted at second
+15 of the trace on the same clock as the background jobs.
 
 ```yaml
 apiVersion: kubs.bsc.es/v1alpha1
@@ -129,46 +123,99 @@ spec:
           sleep 10
 ```
 
-## 3. Run it
+`spec.trace` names a ConfigMap, which only exists on Kubernetes, so the
+binary takes the trace file as its first argument.
 
-Put the trace in a ConfigMap and create the scenario:
+## 4. Run it
 
-```sh
-kubectl -n kubs create configmap hello-world --from-file=trace.csv=examples/hello-world/trace.csv
-kubectl -n kubs apply -f examples/hello-world/scenario.yaml
-kubectl -n kubs get replayscenario hello-world -w
-```
-
-The scenario waits for the testbed, which cancels the background jobs left
-by a previous scenario, then replays the
-trace. `SUBMITTED` counts the background jobs:
-
-```console
-NAME          PHASE       TRACE TIME       SUBMITTED   AGE
-hello-world   Pending                                  0s
-hello-world   Running     10.009573588s    4           11s
-hello-world   Running     20.008618406s    7           21s
-hello-world   Running     30.010657187s    9           31s
-hello-world   Succeeded   40.098384213s    9           44s
-```
-
-## 4. Our job
-
-The trigger records the id Slurm gave our job:
-
-```console
-$ kubectl -n kubs get replayscenario hello-world -o jsonpath='{.status.triggers}'
-[{"jobId":"27","name":"hello","traceTime":"15.000261237s"}]
-```
-
-`sacct` on the Slurm login node shows it among the background jobs (`bg0`,
-`bg1`...). The ids grow from one run to the next. On the local test cluster
-the login node is a pod:
+First, check what the replay would send. `--dry-run` writes the commands at
+once, without a cluster:
 
 ```sh
-LOGIN=$(kubectl -n slurm get pod -l app.kubernetes.io/component=login -o name | head -1)
-kubectl -n slurm exec $LOGIN -- sacct -X -o JobID,JobName,NNodes,State,Submit,Start,End,NodeList
+replay examples/hello-world/trace.csv \
+  --scenario-file examples/hello-world/scenario.yaml --out dry-run --dry-run
 ```
+
+`dry-run/submit-log.jsonl` has one line per job of the trace, with its
+planned time and its `sbatch` command:
+
+```json
+{"idx":0,"planned":0,"nodes":2,"runtime":8,"cmd":["sbatch","--parsable","--job-name=bg0","--nodes=2","--time=00:01:00","--partition=compute","--chdir=/tmp","--exclusive","--wrap=sleep 8"], ...}
+{"idx":1,"planned":2.5,"nodes":1,"runtime":12,"cmd":["sbatch","--parsable","--job-name=bg1","--nodes=1","--time=00:01:00","--partition=compute","--chdir=/tmp","--exclusive","--wrap=sleep 12"], ...}
+```
+
+and `dry-run/triggers.jsonl` has our job, planned at second 15.
+
+Then run it on Slurm. The replay runs the Slurm commands on the login node
+over SSH, and writes the results on your machine, in `hello-world/`.
+`--queue-interval 2` samples the queue every 2 s, often enough for a 30 s
+run.
+
+{{< tabs >}}
+
+{{< tab name="Local test cluster" >}}
+The login pod runs sshd behind the Service `slurm-login`, and
+`just cluster-up` already let the key `.ssh/kubs_ed25519` of the repository
+in as `root`. Forward the Service to your machine, put the key and the host
+keys in a folder, and run:
+
+```sh
+kubectl -n slurm port-forward svc/slurm-login 2222:2222 >/dev/null &
+sleep 3                    # let the port-forward start
+mkdir -p ssh
+cp .ssh/kubs_ed25519 ssh/ssh-privatekey
+ssh-keyscan -p 2222 127.0.0.1 > ssh/known_hosts
+replay examples/hello-world/trace.csv \
+  --scenario-file examples/hello-world/scenario.yaml --out hello-world \
+  --queue-interval 2 \
+  --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user root --ssh-dir ssh
+```
+{{< /tab >}}
+
+{{< tab name="Your Slurm cluster" >}}
+`--ssh-dir` is a folder with two files: the private key in
+`ssh-privatekey`, without a passphrase, and the host keys of the login node
+in `known_hosts`. Make a key for kubs and let it in as your user on the
+login node:
+
+```sh
+mkdir -p ssh
+ssh-keygen -t ed25519 -N '' -C kubs -f ssh/ssh-privatekey
+ssh-copy-id -i ssh/ssh-privatekey.pub alice@login.example.org
+ssh-keyscan login.example.org > ssh/known_hosts   # check that the keys are the right ones
+```
+
+Then run, with your login node and user:
+
+```sh
+replay examples/hello-world/trace.csv \
+  --scenario-file examples/hello-world/scenario.yaml --out hello-world \
+  --queue-interval 2 \
+  --ssh-host login.example.org --ssh-user alice --ssh-dir ssh
+```
+
+The login node needs `bash` and `timeout`, and the Slurm commands on the
+`PATH` of the user. See [Set up the connection](../../how-it-works/#set-up-the-connection)
+for the details.
+{{< /tab >}}
+
+{{< /tabs >}}
+
+The replay logs each step as a JSON line. It submits the jobs of the trace
+at their times and our job at second 15, and stops at second 40. Then it
+cancels its own background jobs if any is left, waits until Slurm no longer
+lists them, and writes the accounting. Ctrl-C stops it early, with the same
+cleanup.
+
+Do not run two replays at once with the same user and job prefix
+(`--job-prefix`, `bg` by default): each one cancels the background jobs of
+the other when it ends.
+
+## 5. Our job
+
+`hello-world/triggers.jsonl` records the id Slurm gave our job, and
+`hello-world/sacct-others.txt` its accounting. The background jobs, `bg0`,
+`bg1`..., are in `hello-world/sacct-background.txt`:
 
 ```console
 JobID           JobName   NNodes      State              Submit               Start                 End        NodeList
@@ -185,60 +232,25 @@ JobID           JobName   NNodes      State              Submit               St
 30                  bg8        1  COMPLETED 2026-12-09T22:36:14 2026-12-09T22:36:17 2026-12-09T22:36:21       compute-3
 ```
 
-Its output is on the node that ran it, in `/tmp`, the working directory of
-the submission. On the local test cluster, node `compute-3` is the pod
-`slurm-compute-compute-3`. On your cluster, read `/tmp/slurm-27.out` on the
-node that ran the job, however you reach that node:
+Its output is on the node that ran it, in `/tmp/slurm-<job id>.out`: `/tmp`
+is the working directory of the jobs (`--chdir`). On the local test
+cluster, node `compute-3` is the pod `slurm-compute-compute-3`:
 
 ```console
 $ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /tmp/slurm-27.out
 hello world from compute-3
 ```
 
-## 5. The results of the run
+## 6. The figure of the run
 
-Each scenario writes its results in a folder named after it, `hello-world/`:
-
-| File | Content |
-|---|---|
-| `submit-log.jsonl` | each job of the trace submitted, with its job id |
-| `triggers.jsonl` | each trigger, with its job id |
-| `queue.jsonl` | the queue samples |
-| `sacct-background.txt` | Slurm accounting of the jobs of the trace |
-| `sacct-others.txt` | Slurm accounting of the other jobs, `hello` here |
-| `meta.json` | the configuration, start and end of the run |
-
-{{< tabs >}}
-
-{{< tab name="Local cluster" >}}
-The folder is already on your machine, in `runs/hello-world/` of the
-repository: the test cluster writes the results there as the scenario runs,
-and the files are yours. Draw the run:
-
-```sh
-just plot runs/hello-world        # writes runs/hello-world/queue.png
-```
-{{< /tab >}}
-
-{{< tab name="Your cluster" >}}
-kubs keeps the results in the PVC named in the chart value
-`replay.resultsPVC`. The folder is `hello-world/`, at the root of that
-volume. Without that value, the results are lost with the replay pod.
-
-Copy the folder `hello-world/` from the volume to your machine, in the way
-you reach that storage (a mount of the volume, or a pod that mounts the PVC
-and `kubectl cp`). If you read the volume from outside the cluster, set
-`replay.runAsUser` to your uid so the files are yours.
-
-Then draw it with the plot script of the repository (Python 3 with
-matplotlib and numpy):
+The folder `hello-world/` has the files of [Results](../../results/): the
+submissions, the triggers, the queue samples, the accounting and the
+configuration of the run. Draw it with the plot script of the repository
+(Python 3 with matplotlib and numpy):
 
 ```sh
 python3 scripts/plot_run.py hello-world/   # writes hello-world/queue.png
 ```
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ![Nodes allocated and nodes requested by pending jobs over the 40 s of the run](hello-world.png)
 
@@ -246,74 +258,43 @@ The top panel is the nodes allocated, the bottom one the nodes requested by
 pending jobs. The 4 nodes are full from second 11, so `hello` waits about 4 s
 in the queue (light blue) before it runs for 10 s on 1 node (dark blue).
 
-## 6. Grafana (optional)
+Run it again and the figure changes a little: the scheduler is the real
+Slurm and runs in real time. Compare repetitions, not single runs.
 
-kubs exports Prometheus metrics and a Grafana dashboard. By default the
-testbed samples the queue every 15 s, which is too slow for a 30 s run, so
-sample every 2 s.
+## 7. Clean up
+
+The replay cancels its own background jobs when it ends, so Slurm is left
+as it was. On your machine, `hello-world/` keeps the results: delete it
+before you run the scenario again, or the queue samples of both runs mix.
+`ssh/` holds a copy of the private key: delete it when you no longer need
+it.
 
 {{< tabs >}}
 
-{{< tab name="Local cluster" >}}
-It needs `just cluster-monitoring` before `just cluster-deploy`. Then:
+{{< tab name="Local test cluster" >}}
+Stop the port-forward and delete the cluster:
 
 ```sh
-helm upgrade kubs charts/kubs -n kubs --reuse-values \
-  --set testbed.queueInterval=2s \
-  --set serviceMonitor.interval=2s --set serviceMonitor.scrapeTimeout=2s
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
+pkill -f "port-forward svc/slurm-login"   # the port-forward of step 4
+just cluster-down
 ```
-
-Open <http://localhost:3000> (user `admin`, password `admin`), dashboard
-"kubs: Slurm queue".
 {{< /tab >}}
 
-{{< tab name="Your cluster" >}}
-It needs the Prometheus Operator and a Grafana with the dashboard sidecar.
-Turn on the ServiceMonitor and the dashboard, with the labels your
-Prometheus and Grafana look for (see [Helm values](../../reference/helm-values)):
-
-```sh
-helm upgrade kubs charts/kubs -n kubs --reuse-values \
-  --set serviceMonitor.enabled=true --set grafanaDashboard.enabled=true \
-  --set testbed.queueInterval=2s \
-  --set serviceMonitor.interval=2s --set serviceMonitor.scrapeTimeout=2s
-```
-
-Open the dashboard "kubs: Slurm queue" in your Grafana.
+{{< tab name="Your Slurm cluster" >}}
+To revoke the key of kubs, remove its line, the one that ends in `kubs`,
+from `~/.ssh/authorized_keys` on the login node.
 {{< /tab >}}
 
 {{< /tabs >}}
 
-Run the scenario again to see it live: delete it and apply it again (step 3).
-The dashboard after the run:
-
-![The kubs dashboard in Grafana after the run](hello-world-grafana.png)
-
-## 7. Clean up
-
-A finished scenario stays as the record of its run, like a finished Job, and
-holds nothing: another scenario can run next to it. Delete it only to run it
-again with the same name:
-
-```sh
-kubectl -n kubs delete replayscenario hello-world
-kubectl -n kubs delete configmap hello-world
-```
-
-On the local cluster, delete the whole cluster when you are done. The
-results stay in `runs/`:
-
-```sh
-just cluster-down
-```
-
 ## Next
 
+- [Hello world on Kubernetes](../kubernetes) runs the same scenario with the
+  operator: a queue of scenarios, their `status`, Prometheus metrics and a
+  Grafana dashboard.
+- [Run without Kubernetes](../../run-without-kubernetes) lists what the
+  binary does and what it does not.
 - [`examples/scenario.yaml`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/scenario.yaml) lists every field of
-  a scenario: `from`, `startAt`, `replace`, and `shell` triggers.
-- [How it works](../../how-it-works) explains how kubs reaches Slurm and
-  what the replayed jobs are, and [Install](../../install) how to install it
-  next to an existing Slurm cluster.
+  a scenario: `from`, `startAt`, and `shell` triggers, setup and teardown.
 - `scripts/synth_trace.py` writes synthetic traces of any size, to replay
   instead of the hello world trace.

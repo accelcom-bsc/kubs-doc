@@ -82,7 +82,7 @@ just cluster-deploy        # builds kubs from the working tree
 #                                  # from a checkout of that release
 ```
 
-The [quick start](../getting-started/quick-start) runs a first scenario on it.
+[Hello world on Kubernetes](../getting-started/kubernetes) runs a first scenario on it.
 
 ## Upgrading
 

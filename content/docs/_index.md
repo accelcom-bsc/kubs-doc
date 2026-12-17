@@ -23,7 +23,8 @@ Real-World HPC Conditions* (Iserte et al.,
 [arXiv 2604.26576](https://arxiv.org/abs/2604.26576)).
 
 {{< cards >}}
-  {{< card link="getting-started/quick-start" title="Quick start" subtitle="A 30 s trace on a local 4-node cluster, with one job of your own." >}}
+  {{< card link="getting-started/quick-start" title="Quick start" subtitle="A 30 s trace with one job of your own, with the replay binary and no Kubernetes." >}}
+  {{< card link="getting-started/kubernetes" title="Hello world on Kubernetes" subtitle="The same experiment with the operator, its status and Grafana." >}}
   {{< card link="concepts" title="Concepts" subtitle="The testbed, the scenario and what kubs does in Slurm." >}}
   {{< card link="how-it-works" title="How it works" subtitle="The SSH connection to Slurm, how the jobs are submitted and what they are." >}}
   {{< card link="scenarios" title="Scenarios" subtitle="Traces, windows, triggers, setup and teardown." >}}
