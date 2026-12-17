@@ -213,7 +213,7 @@ python3 scripts/plot_run.py hello-world/   # writes hello-world/queue.png
 
 {{< /tabs >}}
 
-![Nodes allocated and nodes requested by pending jobs over the 40 s of the run](../quick-start/hello-world.png)
+![Nodes allocated and nodes requested by pending jobs over the 40 s of the run](hello-world.png)
 
 The top panel is the nodes allocated, the bottom one the nodes requested by
 pending jobs. The 4 nodes are full from second 11, so `hello` waits about 4 s
