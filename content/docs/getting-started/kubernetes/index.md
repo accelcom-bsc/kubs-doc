@@ -58,9 +58,10 @@ it:
 export KUBECONFIG=$PWD/.kube/kind-kubs
 ```
 
-{{< callout type="info" >}}
-Run this `export` again in every new terminal, or `kubectl` tries
-`localhost:8080` and fails.
+{{< callout type="warning" >}}
+The `export` lasts only in this terminal. In a new one, `cd` to the
+repository and run it again. Without it `kubectl` fails with
+`The connection to the server localhost:8080 was refused`.
 {{< /callout >}}
 
 The testbed is the Slurm cluster as kubs sees it. Check it sees the 4 nodes:

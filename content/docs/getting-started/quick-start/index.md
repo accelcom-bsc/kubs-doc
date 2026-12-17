@@ -110,6 +110,12 @@ kubs/scripts/cluster.sh up 4    # Kind, cert-manager and Slinky with 4 compute n
 export KUBECONFIG=$PWD/kubs/.kube/kind-kubs
 ```
 
+{{< callout type="warning" >}}
+The `export` lasts only in this terminal. In a new one, `cd` to
+`kubs-hello/` and run it again. Without it `kubectl` fails with
+`The connection to the server localhost:8080 was refused`.
+{{< /callout >}}
+
 The login node of this Slurm is a pod. Check that it sees the 4 nodes:
 
 ```console
