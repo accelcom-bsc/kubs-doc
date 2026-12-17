@@ -8,14 +8,19 @@ applications of the trace: it submits jobs with the same size, arrival time
 and runtime, and lets the real Slurm scheduler decide where and when they
 run.
 
-```text
-                 Kubernetes                               Slurm
- ┌──────────────────────────────────────┐
- │ ReplayScenario ─▶ operator ─▶ replay │── SSH ──▶ login node ──▶ slurmctld ──▶ nodes
- │                   (queue of   Job    │          (sbatch, squeue,
- │                    scenarios,        │           sacct, scancel)
- │                    samples)          │
- └──────────────────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph k8s [Kubernetes]
+    direction LR
+    scenario[ReplayScenario] --> operator[operator]
+    operator --> job[replay Job]
+  end
+  subgraph slurm [Slurm]
+    direction LR
+    login[login node] --> nodes[compute nodes]
+  end
+  operator -- SSH --> login
+  job -- SSH --> login
 ```
 
 ## The connection
