@@ -49,8 +49,8 @@ longer warm-up.
 A scenario whose trace cannot be read, or whose `from` is past the end of the
 trace, fails with the reason. With a ConfigMap it fails at once and does not
 take the testbed. With a PVC the operator only checks that the claim exists:
-the file is read when the replay starts, after the testbed has cleaned the
-background jobs of the previous scenario.
+the file is read when the replay starts, once the scenario holds the
+testbed.
 
 ## Triggers
 
@@ -128,6 +128,6 @@ before you use it on a shared cluster.
 ## Queue and replace
 
 A scenario created while another runs waits, and the oldest waiting runs
-next. One with `replace: true` ends the running one and the queue, and
-cancels their background jobs, even if it then fails: replacing says the old runs are no
+next. One with `replace: true` ends the running one and the queue, whose
+replays cancel their background jobs, even if it then fails: replacing says the old runs are no
 longer wanted.

@@ -130,6 +130,6 @@ operator:
       memory: 256Mi
 ```
 
-- `operator.leaderElect`: one active replica at a time, so two never clean
-  Slurm at once.
+- `operator.leaderElect`: one active replica at a time, so two never start
+  scenarios at once.
 - `operator.resources`: resources of the operator pod.

@@ -5,9 +5,11 @@ weight: 8
 
 ## What kubs does in Slurm
 
-- **Between scenarios, it cancels the background jobs of its SSH user**: the
-  jobs named `<prefix><row index>`. It never cancels other jobs, of the
-  experiment or of other users. A scenario that needs an empty Slurm checks
+- **When a replay ends, it cancels its own background jobs**: the jobs of
+  its SSH user named `<prefix><row index>`, by job id. It never cancels other
+  jobs, of the experiment or of other users. The testbed never cancels
+  anything: if a killed replay left background jobs, it holds the next
+  scenario until you cancel them. A scenario that needs an empty Slurm checks
   it in its `setup`, and cancels its own jobs in its `teardown`. Other users
   share the nodes with the replay, so for clean results run kubs on a Slurm
   cluster that exists for the experiments.

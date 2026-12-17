@@ -3,8 +3,9 @@ title: ReplayTestbed
 weight: 2
 ---
 
-The Slurm cluster of a kubs install. It decides which scenario runs, cancels
-the background jobs of a scenario before the next one, and watches the queue. There is one per install: the
+The Slurm cluster of a kubs install. It decides which scenario runs, checks
+that no background jobs are left before the next one, and watches the queue.
+It never cancels or changes anything in Slurm. There is one per install: the
 chart creates it from the [Helm values](../helm-values) `testbed.*`, named
 after the release, and the operator ignores any other testbed.
 
@@ -38,7 +39,7 @@ The operator writes the status. Read it with
 | Field | Description |
 |---|---|
 | `activeScenario` | Name of the scenario that holds the testbed. Only one at a time. |
-| `activeScenarioUID` | Its UID. A scenario deleted and created again with the same name is another scenario: it does not inherit the testbed, and taking it cleans the background jobs. |
+| `activeScenarioUID` | Its UID. A scenario deleted and created again with the same name is another scenario: it does not inherit the testbed and waits in the queue like any other. |
 | `queue.allocNodes`, `queue.idleNodes` | Nodes of the partition as `sinfo %A` counts them. Reserved idle nodes count as idle. |
 | `queue.pendingJobs`, `queue.pendingNodes` | Pending jobs and the nodes they request (`squeue -t PD %D`). |
 | `queue.observedAt` | When the counts last changed. The status is not written while they stay the same. |

@@ -33,7 +33,7 @@ What you write in the YAML you apply.
 | `from` | duration | start of the trace | Trace time where the replay starts. Earlier rows are not submitted, so none of their jobs are in Slurm. Cannot be negative. |
 | `startAt` | RFC 3339 time | | As `from`, in time of the original log. Needs a trace with a `submit_time` column. At most one of `from` and `startAt`. |
 | `duration` | duration | up to the last arrival | Trace time to replay after `from`. Longer than the trace keeps recording the queue after the last arrival. |
-| `replace` | bool | `false` | End every unfinished scenario created before this one, cancel their background jobs and run this one, even if it then fails. Without it, the scenario waits in the queue. |
+| `replace` | bool | `false` | End every unfinished scenario created before this one, whose replays cancel their background jobs, and run this one, even if it then fails. Without it, the scenario waits in the queue. |
 | `submission` | [Submission](#submission) | `{}` | The sbatch options of the replayed jobs. |
 | `triggers` | [][Trigger](#trigger) | | Actions of the experiment, at most 32. A trigger that fails fails the scenario. |
 | `setup` | [][Step](#step) | | Steps run in order before the replay, at most 16, such as a check that every node is up or that no other job is left. The first that fails fails the scenario before any job is submitted. |
@@ -47,7 +47,7 @@ Exactly one of the two.
 |---|---|---|
 | `configMap.name` | string | ConfigMap of the scenario namespace. Up to 1 MiB. The trace is checked before the scenario takes the testbed. |
 | `configMap.key` | string | Key of the trace. Default `trace.csv`. |
-| `pvc.claimName` | string | PVC of the scenario namespace, mounted read-only. The trace is checked when the replay starts, after the testbed cleaned the background jobs of the previous scenario. |
+| `pvc.claimName` | string | PVC of the scenario namespace, mounted read-only. The trace is checked when the replay starts, once the scenario holds the testbed. |
 | `pvc.path` | string | Path of the trace in the volume, relative, without `..`. |
 
 ### Submission
@@ -126,4 +126,4 @@ kubs writes the status: you do not set it in your YAML. Read it with
 | `submitted` | Jobs of the trace sent to Slurm. |
 | `triggers` | Triggers that ran: `name`, `jobId` (sbatch) and `traceTime`. |
 | `finishedAt` | When the scenario left `Running`. |
-| `conditions` | `TeardownFailed` when a teardown step failed: Slurm may not be as the setup found it. `Cleaned`, written when the replay ends: true once Slurm lists none of its background jobs, false with the reason when it could not cancel them. A replay killed before the end leaves none, and the testbed cancels what is left before the next scenario. |
+| `conditions` | `TeardownFailed` when a teardown step failed: Slurm may not be as the setup found it. `Cleaned`, written when the replay ends: true once Slurm lists none of its background jobs, false with the reason when it could not cancel them. A replay killed before the end does not write it: if it left background jobs, the testbed holds the next scenario until you cancel them (see [Cleaning](../replaytestbed/#cleaning)). |
