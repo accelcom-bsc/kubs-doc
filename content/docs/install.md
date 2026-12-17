@@ -25,8 +25,8 @@ CRDs first:
 ```sh
 helm repo add kubs https://gitlab.bsc.es/api/v4/projects/7435/packages/helm/stable
 helm repo update
-helm install kubs-crds kubs/kubs-crds --version 0.8.0 --namespace kubs --create-namespace
-helm install kubs kubs/kubs --version 0.8.0 --namespace kubs -f my-values.yaml
+helm install kubs-crds kubs/kubs-crds --version 0.8.1 --namespace kubs --create-namespace
+helm install kubs kubs/kubs --version 0.8.1 --namespace kubs -f my-values.yaml
 kubectl -n kubs get replaytestbed kubs    # wait for READY True
 ```
 
@@ -92,8 +92,8 @@ Upgrade `kubs-crds` first and `kubs` second, to the same version:
 
 ```sh
 helm repo update
-helm upgrade kubs-crds kubs/kubs-crds --version 0.8.0 --namespace kubs
-helm upgrade kubs kubs/kubs --version 0.8.0 --namespace kubs --reuse-values
+helm upgrade kubs-crds kubs/kubs-crds --version 0.8.1 --namespace kubs
+helm upgrade kubs kubs/kubs --version 0.8.1 --namespace kubs --reuse-values
 ```
 
 ### From 0.6

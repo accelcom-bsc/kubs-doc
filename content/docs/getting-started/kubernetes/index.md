@@ -22,7 +22,7 @@ Clone the tag of a release, listed in
 run every command from its root:
 
 ```sh
-export VERSION=0.8.0         # nix develop below keeps it
+export VERSION=0.8.1         # nix develop below keeps it
 git clone --branch v$VERSION https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
 cd kubs
 ```

@@ -15,48 +15,71 @@ At the end you get the accounting of every job and a figure of the run.
 
 ## 0. Dependencies
 
-This guide needs a few tools. The quickest way to get them all is the
-[Nix](https://nixos.org/download/) development environment of kubs: this
-command opens a shell with every tool at the versions the guide was
-validated with.
+This guide needs a few tools and the `replay` binary. The quickest way to get
+them all is the [Nix](https://nixos.org/download/) environment of kubs: this
+command opens a shell with every tool at the versions the guide was validated
+with, and the `replay` binary of the release.
 
 ```sh
-nix develop 'git+https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs?ref=refs/tags/v0.8.0'
+nix develop 'git+https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs?ref=refs/tags/v0.8.1#quickstart'
 ```
 
 Without Nix, install them by hand:
 
-- [Go](https://go.dev/dl/) 1.27 or newer, to build the binary.
 - `curl`, `ssh` and `ssh-keyscan`.
-- Python 3 with matplotlib and numpy, to draw the figure.
+- Python 3 with matplotlib, to draw the figure.
 - For the local Slurm only: Docker with some 8 GB of free memory, `git`,
   [kind](https://kind.sigs.k8s.io/), [Helm](https://helm.sh/) and
   [kubectl](https://kubernetes.io/docs/tasks/tools/).
 
 ## 1. Get the binary and the example
 
+Make a folder for the guide and run every command from there:
+
 ```sh
-export VERSION=0.8.0
-go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@v$VERSION
-export PATH="$(go env GOPATH)/bin:$PATH"   # where go install puts it
+export VERSION=0.8.1
+mkdir kubs-hello && cd kubs-hello
+```
+
+{{< tabs >}}
+
+{{< tab name="With Nix" >}}
+The shell of step 0 already has the binary:
+
+```sh
+replay -h
+```
+{{< /tab >}}
+
+{{< tab name="Without Nix" >}}
+Download the binary of your platform, `linux-amd64`, `linux-arm64`,
+`darwin-amd64` or `darwin-arm64`, and check it against the hashes of the
+release:
+
+```sh
+platform=linux-amd64
+bin=https://gitlab.bsc.es/api/v4/projects/7435/packages/generic/replay/$VERSION
+curl -fLO $bin/replay-$platform
+curl -fLO $bin/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS    # shasum -a 256 -c on macOS
+chmod +x replay-$platform && mv replay-$platform replay
+export PATH="$PWD:$PATH"
 replay -h
 ```
 
-{{< callout type="info" >}}
-If the shell says `replay: command not found`, the `export` is missing in
-that terminal: it only lasts for the terminal where you run it. Run it again
-in every new terminal, or add it to your `~/.bashrc`.
-{{< /callout >}}
+If a new terminal says `replay: command not found`, run the `export` again
+there.
+{{< /tab >}}
 
-The binary is static, so you can copy it to a login node that has no Go.
+{{< /tabs >}}
+
+The binary is static, so you can copy it to a login node as it is.
 
 The guide needs three files of the
 [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs):
-the trace, the scenario and the plot script. Download them to a folder of
-your own and run every command from there:
+the trace, the scenario and the plot script:
 
 ```sh
-mkdir kubs-hello && cd kubs-hello
 base=https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/raw/v$VERSION
 curl -fLO $base/examples/hello-world/trace.csv
 curl -fLO $base/examples/hello-world/scenario.yaml

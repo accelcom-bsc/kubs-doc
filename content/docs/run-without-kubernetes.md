@@ -15,11 +15,27 @@ jobs of the other when it ends. To replace a run, stop it with Ctrl-C first.
 
 ## Installation
 
+Each release publishes a static `replay` binary for `linux-amd64`,
+`linux-arm64`, `darwin-amd64` and `darwin-arm64`, with their `SHA256SUMS`:
+
 ```sh
-go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@latest
+VERSION=0.8.1 platform=linux-amd64
+bin=https://gitlab.bsc.es/api/v4/projects/7435/packages/generic/replay/$VERSION
+curl -fLO $bin/replay-$platform
+curl -fLO $bin/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+chmod +x replay-$platform && mv replay-$platform replay
 ```
 
-The binary is static, so you can copy it to a login node.
+The binary is static, so you can copy it to a login node as it is.
+
+The binaries are built with Nix and are reproducible: the same tag gives the
+same bytes. To check a release, build it from its tag and compare:
+
+```sh
+nix build 'git+https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs?ref=refs/tags/v0.8.1#replay-binaries'
+cat result/SHA256SUMS
+```
 
 ## Usage
 
