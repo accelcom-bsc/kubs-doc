@@ -17,26 +17,28 @@ weight: 4
 ## Install the chart
 
 kubs has two Helm charts with the same version: `kubs-crds`, the CRDs, and
-`kubs`, the operator and the testbed. They are in the
-[kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs).
-Check out the tag of a release, listed in
-[Tags](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/tags), and
-install the CRDs first:
+`kubs`, the operator and the testbed. The CRDs have their own chart so that
+`helm upgrade` updates them and `helm uninstall kubs` keeps them, with every
+scenario. Both are in the Helm repository of the kubs project. Install the
+CRDs first:
 
 ```sh
-VERSION=0.8.0
-git clone --branch v$VERSION https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
-cd kubs
-helm install kubs-crds charts/kubs-crds --namespace kubs --create-namespace
-helm install kubs charts/kubs --namespace kubs -f my-values.yaml
+helm repo add kubs https://gitlab.bsc.es/api/v4/projects/7435/packages/helm/stable
+helm repo update
+helm install kubs-crds kubs/kubs-crds --version 0.8.0 --namespace kubs --create-namespace
+helm install kubs kubs/kubs --version 0.8.0 --namespace kubs -f my-values.yaml
 kubectl -n kubs get replaytestbed kubs    # wait for READY True
 ```
 
+`helm search repo kubs --versions` lists the releases. Use the same version
+for both charts.
+
 `my-values.yaml` holds at least the `testbed` values: the SSH access to
-Slurm, the partition and the job name prefix. The chart README
-(`charts/kubs/README.md`) lists the requirements, permissions and every
-value, and [Helm values](../reference/helm-values) explains them. To keep
-the results of the runs, give the replay a PVC with `replay.resultsPVC`.
+Slurm, the partition and the job name prefix. `helm show values kubs/kubs`
+prints every value with its comment, `helm show readme kubs/kubs` the
+requirements and permissions, and [Helm values](../reference/helm-values)
+explains them. To keep the results of the runs, give the replay a PVC with
+`replay.resultsPVC`.
 
 ### Images
 
@@ -86,12 +88,12 @@ just cluster-deploy        # builds kubs from the working tree
 
 ## Upgrading
 
-Check out the tag of the new release, then upgrade `kubs-crds` first and
-`kubs` second:
+Upgrade `kubs-crds` first and `kubs` second, to the same version:
 
 ```sh
-helm upgrade kubs-crds charts/kubs-crds --namespace kubs
-helm upgrade kubs charts/kubs --namespace kubs --reuse-values
+helm repo update
+helm upgrade kubs-crds kubs/kubs-crds --version 0.8.0 --namespace kubs
+helm upgrade kubs kubs/kubs --version 0.8.0 --namespace kubs --reuse-values
 ```
 
 ### From 0.6
