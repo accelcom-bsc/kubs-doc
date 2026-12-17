@@ -23,7 +23,7 @@ flowchart LR
   job -- SSH --> login
 ```
 
-## The connection
+## SSH access
 
 kubs talks to Slurm only over SSH, as a user would. The operator and the
 replay Jobs connect to a host where the Slurm commands work, and run
@@ -31,9 +31,9 @@ replay Jobs connect to a host where the Slurm commands work, and run
 host can be the login node of an HPC cluster, or the login pod of
 [Slinky](https://github.com/SlinkyProject), which runs sshd behind a Service.
 kubs needs nothing else from the cluster: no Slurm client, no munge key and
-no access to the Slurm pods. See [Set up the connection](#set-up-the-connection).
+no access to the Slurm pods. See [SSH setup](#ssh-setup).
 
-## How it submits the jobs
+## Job submission
 
 When a scenario holds the testbed, the operator starts a replay Job. The
 Job runs the setup steps, then reads the trace and submits each row at its
@@ -65,7 +65,7 @@ sbatch --parsable --job-name=bg1234 --nodes=4 --time=02:00:00 \
 
 The same trace and configuration always give the same commands.
 
-## What the jobs are
+## Emulated jobs
 
 Each job is `sleep <runtime>`: it holds its nodes for as long as the real job
 ran, and does nothing else. Slurm sees a job of the right size and length,
@@ -77,7 +77,7 @@ actions (triggers, setup and teardown steps) on top of that background load.
 Because the scheduler is real and works on real time, two runs of the same
 trace are not identical: compare repetitions, not single runs.
 
-## What it records
+## Recorded data
 
 While a scenario runs, the replay writes when each job was planned and when
 it was submitted, samples the queue (pending and running jobs, busy and idle
@@ -85,9 +85,9 @@ nodes), and at the end saves the `sacct` of its jobs. The testbed also
 samples the partition all the time and exports it as Prometheus metrics. See
 [Results](../results).
 
-## Set up the connection
+## SSH setup
 
-### What the SSH host needs
+### SSH host requirements
 
 - The Slurm commands on the `PATH` of the user, set up for the cluster, with
   `bash` and `timeout`.
@@ -95,7 +95,7 @@ samples the partition all the time and exports it as Prometheus metrics. See
   user, so it needs no admin level.
 - The public key of kubs in that user's `authorized_keys`.
 
-### The Secret
+### SSH Secret
 
 kubs reads the private key and the host keys from a Secret of type
 `kubernetes.io/ssh-auth` in its namespace:
@@ -152,7 +152,7 @@ Its host keys are kept in a Secret, so they survive a replaced pod.
    `slurm-login.slurm.svc.cluster.local`, `port` to `2222` and `user` to
    `root`.
 
-### Keep the key safe
+### Key management
 
 A Kubernetes Secret is only base64, not encrypted. Where the key lives
 depends on the cluster:

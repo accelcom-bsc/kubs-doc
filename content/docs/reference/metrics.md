@@ -1,6 +1,6 @@
 ---
 title: Metrics
-weight: 4
+weight: 5
 ---
 
 The operator serves Prometheus metrics on port 8080 at `/metrics`. The chart

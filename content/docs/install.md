@@ -11,10 +11,10 @@ weight: 4
   [Slinky](https://github.com/SlinkyProject). kubs has been tested on Slinky
   only.
 - The SSH key and host keys of kubs in a Secret, and the `testbed.ssh`
-  values. See [Set up the connection](../how-it-works#set-up-the-connection).
+  values. See [SSH setup](../how-it-works#ssh-setup).
 - Helm 3 or later.
 
-## Install the chart
+## Installation
 
 kubs has two Helm charts with the same version: `kubs-crds`, the CRDs, and
 `kubs`, the operator and the testbed. The CRDs have their own chart so that
@@ -50,7 +50,7 @@ release. To pull them from a mirror, set `image.registry`, and
 you test another build: the operator and the replay of an install must be of
 the same version.
 
-## One install per Slurm cluster
+## Multiple Slurm clusters
 
 Install kubs once per namespace, each install for its own Slurm cluster:
 the chart refuses a second install in a namespace that has one. To drive two
@@ -70,7 +70,7 @@ timeout. Then it deletes the operator and the testbed.
 hand with
 `kubectl delete crd replaytestbeds.kubs.bsc.es replayscenarios.kubs.bsc.es`.
 
-## A local test cluster
+## Local test cluster
 
 The repository brings up Kind with Slinky and installs kubs from the working
 tree:

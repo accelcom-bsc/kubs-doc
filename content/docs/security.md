@@ -3,7 +3,7 @@ title: Security
 weight: 8
 ---
 
-## What kubs does in Slurm
+## Actions in Slurm
 
 - **When a replay ends, it cancels its own background jobs**: the jobs of
   its SSH user named `<prefix><row index>`, by job id. It never cancels other
@@ -18,7 +18,7 @@ weight: 8
 - It never drains or changes nodes or partitions, and never touches
   priorities, QOS or `AdminComment`.
 
-## Shell steps and triggers
+## Shell actions
 
 {{< callout type="error" >}}
 **`shell` is dangerous,** in triggers and in setup and teardown steps. kubs
@@ -41,7 +41,7 @@ right to create scenarios only to those you would trust with that.
   replay Jobs mount it read-only. Nothing of kubs has rights in the Slurm
   namespace.
 - A Kubernetes Secret is not encrypted. In production keep the key in a
-  secret manager: see [Keep the key safe](../how-it-works#keep-the-key-safe).
+  secret manager: see [Key management](../how-it-works#key-management).
 - Anyone who can create a pod in the install namespace can mount that
   Secret, and so act as the Slurm user of kubs. Let only trusted users create
   pods there.

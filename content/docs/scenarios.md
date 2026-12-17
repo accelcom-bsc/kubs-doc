@@ -30,7 +30,7 @@ spec:
           echo "hello world from $(hostname)"
 ```
 
-## The trace and the window
+## Trace and window
 
 - **`trace`** is a ConfigMap (key `trace.csv`, up to 1 MiB) or a file in a
   PVC of the install namespace. See [Traces](../traces) for the format.
@@ -125,7 +125,7 @@ or at its timeout, so it never runs next to the following scenario.
 before you use it on a shared cluster.
 {{< /callout >}}
 
-## Queue and replace
+## Queueing and replace
 
 A scenario created while another runs waits, and the oldest waiting runs
 next. One with `replace: true` ends the running one and the queue, whose

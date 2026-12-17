@@ -53,7 +53,7 @@ testbed:
 - `testbed.ssh.secretName`: Secret of type `kubernetes.io/ssh-auth` in the
   release namespace, `kubs-ssh` by default, with `ssh-privatekey` and `known_hosts`. The operator
   may read only this Secret. See
-  [Set up the connection](../../how-it-works#set-up-the-connection).
+  [SSH setup](../../how-it-works#ssh-setup).
 - `testbed.partition`: partition the scenarios submit to and whose nodes the
   queue state counts.
 - `testbed.jobPrefix`: prefix of the names of the replayed jobs.

@@ -35,14 +35,14 @@ t,nodes,runtime,user,requested
 [`examples/hello-world/trace.csv`](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/blob/master/examples/hello-world/trace.csv)
 is a trace of nine rows.
 
-## Start at a log time
+## Log time
 
 With a `submit_time` column, a scenario can start at a time of the original
 log with `startAt: "2017-07-03T14:00:00+02:00"`, instead of a trace time with
 `from`. `scripts/trace_submit_time.py` adds the column to a trace sampled
 from an SWF log, given the log and the window the trace was sampled from.
 
-## Where to put the trace
+## Trace storage
 
 In a ConfigMap, up to 1 MiB (some 40,000 rows):
 

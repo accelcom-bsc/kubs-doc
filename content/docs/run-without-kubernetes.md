@@ -13,7 +13,7 @@ which the testbed does, the `status` and the metrics. Do not run two replays
 at once with the same user and job prefix: each one cancels the background
 jobs of the other when it ends. To replace a run, stop it with Ctrl-C first.
 
-## Get the binary
+## Installation
 
 ```sh
 go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@latest
@@ -21,7 +21,7 @@ go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@latest
 
 The binary is static, so you can copy it to a login node.
 
-## Run a scenario
+## Usage
 
 `--scenario-file` takes a `ReplayScenario` manifest, the same file you would
 apply to Kubernetes. The binary uses its `spec`: `from` or `startAt`,
@@ -39,7 +39,7 @@ replay trace.csv --scenario-file scenario.yaml --out results \
 
 `--ssh-dir` holds two files, as in the Secret of an install: the private key
 in `ssh-privatekey` and the host keys in `known_hosts`. See
-[Set up the connection](../how-it-works/#set-up-the-connection).
+[SSH setup](../how-it-works/#ssh-setup).
 
 On the login node itself, without SSH:
 
@@ -55,7 +55,7 @@ as the user who runs the binary, with its environment (`PATH`,
 To see the commands without a cluster, add `--dry-run`: they go to
 `results/submit-log.jsonl` at once, without waiting for the trace times.
 
-## What it does
+## Behavior
 
 The same as in a replay Job: the setup steps, the replay of the trace with
 its triggers, the teardown steps, and then it cancels its own background
@@ -63,4 +63,4 @@ jobs and waits until Slurm no longer lists them. Interrupt it with Ctrl-C and
 it stops submitting, runs the teardown and cancels its background jobs.
 
 The results are the files of [Results](../results/), in `--out`.
-`replay -h` lists every flag.
+[replay binary](../reference/replay) lists every flag.

@@ -6,7 +6,7 @@ weight: 7
 Each run leaves its results as files, which you can draw as a figure. While
 it runs, the queue is also visible live in Grafana.
 
-## Files of a run
+## Result files
 
 Each scenario writes its results in a folder named after it:
 
@@ -32,7 +32,7 @@ The `sacct` files have the columns
 for waits and run times: the queue samples miss a job that starts and ends
 between two samples.
 
-## The figure
+## Plot
 
 `scripts/plot_run.py` draws one figure per results folder, `queue.png`
 inside it (Python 3 with matplotlib and numpy):
@@ -47,7 +47,7 @@ such as a trigger's job, has its own colour. `--out DIR` writes the figures
 elsewhere. See the [quick start](../getting-started/quick-start) for an
 example.
 
-## Live in Grafana
+## Grafana dashboard
 
 The operator exports the queue as Prometheus metrics, and the chart can add
 the Grafana dashboard "kubs: Slurm queue": the active scenario, its trace

@@ -54,7 +54,7 @@ hello-world   Succeeded   40.098384213s   9           44s
 A scenario goes through `Pending` (waiting for the testbed), `Running`, and
 ends as `Succeeded`, `Failed` or `Superseded` (replaced by another one).
 
-## Not a simulator
+## Emulation, not simulation
 
 kubs is an emulator. The scheduler is the real Slurm, with its backfill,
 priorities and limits. The jobs sleep for the runtime of the trace, on
