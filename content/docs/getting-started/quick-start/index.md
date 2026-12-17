@@ -287,12 +287,21 @@ Its output is on the node that ran it, in `slurm-<job id>.out` in the home
 directory of the SSH user: Slurm writes it in the directory the job was
 submitted from, and the trigger sets no `--chdir`. On the local test
 cluster the user is `root`, and node `compute-3` is the pod
-`slurm-compute-compute-3`:
+`slurm-compute-compute-3`. The job id and the node change from run to run:
+take them from `triggers.jsonl` and from `sacct`.
+
+```sh
+id=$(grep -o '"job_id":"[0-9]*"' hello-world/triggers.jsonl | grep -o '[0-9]*')
+node=$(kubectl -n slurm exec deployment/slurm-login -- sacct -n -X -j $id -o NodeList%30 | tr -d ' ')
+kubectl -n slurm exec slurm-compute-$node -c slurmd -- cat /root/slurm-$id.out
+```
 
 ```console
-$ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /root/slurm-27.out
 hello world from compute-3
 ```
+
+The other `slurm-<id>.out` files, in `/tmp` of the nodes, are those of the
+background jobs. They are empty: those jobs only sleep.
 
 ## 6. The figure of the run
 
