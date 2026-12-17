@@ -13,12 +13,31 @@ binary, without Kubernetes:
 
 At the end you get the accounting of every job and a figure of the run.
 
-## 1. Get the binary and the example
+## 0. Dependencies
 
-The binary needs Go 1.27 or newer to build:
+This guide needs a few tools. The quickest way to get them all is the
+[Nix](https://nixos.org/download/) development environment of kubs: this
+command opens a shell with every tool at the versions the guide was
+validated with.
 
 ```sh
-go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@latest
+nix develop 'git+https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs?ref=refs/tags/v0.8.0'
+```
+
+Without Nix, install them by hand:
+
+- [Go](https://go.dev/dl/) 1.27 or newer, to build the binary.
+- `curl`, `ssh` and `ssh-keyscan`.
+- Python 3 with matplotlib and numpy, to draw the figure.
+- For the local Slurm only: Docker with some 8 GB of free memory, `git`,
+  [kind](https://kind.sigs.k8s.io/), [Helm](https://helm.sh/) and
+  [kubectl](https://kubernetes.io/docs/tasks/tools/).
+
+## 1. Get the binary and the example
+
+```sh
+export VERSION=0.8.0
+go install gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/cmd/replay@v$VERSION
 export PATH="$(go env GOPATH)/bin:$PATH"   # where go install puts it
 replay -h
 ```
@@ -31,13 +50,17 @@ in every new terminal, or add it to your `~/.bashrc`.
 
 The binary is static, so you can copy it to a login node that has no Go.
 
-The trace and the scenario of this guide are in the
-[kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs).
-Clone it and run every command from its root:
+The guide needs three files of the
+[kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs):
+the trace, the scenario and the plot script. Download them to a folder of
+your own and run every command from there:
 
 ```sh
-git clone https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
-cd kubs
+mkdir kubs-hello && cd kubs-hello
+base=https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/raw/v$VERSION
+curl -fLO $base/examples/hello-world/trace.csv
+curl -fLO $base/examples/hello-world/scenario.yaml
+curl -fLO $base/scripts/plot_run.py
 ```
 
 ## 2. A Slurm cluster to run on
@@ -54,16 +77,14 @@ Any Slurm where you can submit jobs works. The guide uses the partition
 {{< /tab >}}
 
 {{< tab name="I have no Slurm" >}}
-The repository brings up a local Slurm of 4 nodes: Kind with
+The kubs repository brings up a local Slurm of 4 nodes: Kind with
 [Slinky](https://github.com/SlinkyProject), Slurm on Kubernetes in Docker.
-It takes about 15 minutes and some 8 GB of free memory in Docker.
-[Nix](https://nixos.org/download/) brings the tools (`kind`, `helm`,
-`kubectl`, `just`):
+It takes about 15 minutes. Clone the repository inside `kubs-hello/`:
 
 ```sh
-nix develop
-just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes
-export KUBECONFIG=$PWD/.kube/kind-kubs
+git clone --branch v$VERSION https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
+kubs/scripts/cluster.sh up 4    # Kind, cert-manager and Slinky with 4 compute nodes
+export KUBECONFIG=$PWD/kubs/.kube/kind-kubs
 ```
 
 The login node of this Slurm is a pod. Check that it sees the 4 nodes:
@@ -132,8 +153,8 @@ First, check what the replay would send. `--dry-run` writes the commands at
 once, without a cluster:
 
 ```sh
-replay examples/hello-world/trace.csv \
-  --scenario-file examples/hello-world/scenario.yaml --out dry-run --dry-run
+replay trace.csv \
+  --scenario-file scenario.yaml --out dry-run --dry-run
 ```
 
 `dry-run/submit-log.jsonl` has one line per job of the trace, with its
@@ -155,18 +176,18 @@ run.
 
 {{< tab name="Local test cluster" >}}
 The login pod runs sshd behind the Service `slurm-login`, and
-`just cluster-up` already let the key `.ssh/kubs_ed25519` of the repository
-in as `root`. Forward the Service to your machine, put the key and the host
+`cluster.sh up` made a throwaway key for this cluster,
+`kubs/.ssh/kubs_ed25519`, and let it in as `root`. Forward the Service to your machine, put the key and the host
 keys in a folder, and run:
 
 ```sh
 kubectl -n slurm port-forward svc/slurm-login 2222:2222 >/dev/null &
 sleep 3                    # let the port-forward start
 mkdir -p ssh
-cp .ssh/kubs_ed25519 ssh/ssh-privatekey
+cp kubs/.ssh/kubs_ed25519 ssh/ssh-privatekey
 ssh-keyscan -p 2222 127.0.0.1 > ssh/known_hosts
-replay examples/hello-world/trace.csv \
-  --scenario-file examples/hello-world/scenario.yaml --out hello-world \
+replay trace.csv \
+  --scenario-file scenario.yaml --out hello-world \
   --queue-interval 2 \
   --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user root --ssh-dir ssh
 ```
@@ -175,27 +196,34 @@ replay examples/hello-world/trace.csv \
 {{< tab name="Your Slurm cluster" >}}
 `--ssh-dir` is a folder with two files: the private key in
 `ssh-privatekey`, without a passphrase, and the host keys of the login node
-in `known_hosts`. Make a key for kubs and let it in as your user on the
-login node:
+in `known_hosts`. Make a key for kubs, send it to the login node as your
+user, and take the host keys of the login node:
 
 ```sh
 mkdir -p ssh
 ssh-keygen -t ed25519 -N '' -C kubs -f ssh/ssh-privatekey
 ssh-copy-id -i ssh/ssh-privatekey.pub alice@login.example.org
-ssh-keyscan login.example.org > ssh/known_hosts   # check that the keys are the right ones
+ssh-keyscan login.example.org > ssh/known_hosts
 ```
+
+Check that the keys are those of your login node: the fingerprints of
+`ssh-keygen -lf ssh/known_hosts` must appear in
+`ssh-keygen -lF login.example.org`, which reads the keys your `ssh` saved
+the first time you logged in. If the login node listens on another port
+than 22, add `-p <port>` to `ssh-keyscan` and `--ssh-port <port>` to
+`replay`.
 
 Then run, with your login node and user:
 
 ```sh
-replay examples/hello-world/trace.csv \
-  --scenario-file examples/hello-world/scenario.yaml --out hello-world \
+replay trace.csv \
+  --scenario-file scenario.yaml --out hello-world \
   --queue-interval 2 \
   --ssh-host login.example.org --ssh-user alice --ssh-dir ssh
 ```
 
 The login node needs `bash` and `timeout`, and the Slurm commands on the
-`PATH` of the user. See [Set up the connection](../../how-it-works/#set-up-the-connection)
+`PATH` of the user. See [SSH setup](../../how-it-works/#ssh-setup)
 for the details.
 {{< /tab >}}
 
@@ -247,11 +275,11 @@ hello world from compute-3
 
 The folder `hello-world/` has the files of [Results](../../results/): the
 submissions, the triggers, the queue samples, the accounting and the
-configuration of the run. Draw it with the plot script of the repository
+configuration of the run. Draw it with the plot script you downloaded
 (Python 3 with matplotlib and numpy):
 
 ```sh
-python3 scripts/plot_run.py hello-world/   # writes hello-world/queue.png
+python3 plot_run.py hello-world/   # writes hello-world/queue.png
 ```
 
 ![Nodes allocated and nodes requested by pending jobs over the 40 s of the run](hello-world.png)
@@ -278,7 +306,7 @@ Stop the port-forward and delete the cluster:
 
 ```sh
 pkill -f "port-forward svc/slurm-login"   # the port-forward of step 4
-just cluster-down
+kubs/scripts/cluster.sh down
 ```
 {{< /tab >}}
 
