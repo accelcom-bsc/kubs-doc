@@ -3,10 +3,19 @@ title: Results
 weight: 7
 ---
 
+Each run leaves its results as files, which you can draw as a figure. While
+it runs, the queue is also visible live in Grafana.
+
 ## Files of a run
 
-Each scenario writes its results under `/out/<scenario>` of the results PVC
-(chart value `replay.resultsPVC`):
+Each scenario writes its results in a folder named after it:
+
+- **With the operator,** in `/out/<scenario>` of the PVC named in the chart
+  value `replay.resultsPVC`. Without that value, the results are lost with
+  the replay pod.
+- **With the `replay` binary,** in the folder given with `--out`.
+- **On the local test cluster,** in `runs/<scenario>` of the repository: the
+  test cluster writes them to your machine as the scenario runs.
 
 | File | Content |
 |---|---|
@@ -19,56 +28,46 @@ Each scenario writes its results under `/out/<scenario>` of the results PVC
 | `meta.json` | the configuration and the start and end of the run |
 
 The `sacct` files have the columns
-`JobID|JobName|State|Submit|Start|End|NNodes|NodeList`.
+`JobID|JobName|State|Submit|Start|End|NNodes|NodeList`. They are the source
+for waits and run times: the queue samples miss a job that starts and ends
+between two samples.
 
-On the local test cluster the results are already on your machine, in
-`runs/<scenario>` of the repository. Draw a run:
+## The figure
+
+`scripts/plot_run.py` draws one figure per results folder, `queue.png`
+inside it (Python 3 with matplotlib and numpy):
 
 ```sh
-just plot runs/hello-world        # writes runs/hello-world/queue.png
+python3 scripts/plot_run.py runs/hello-world        # or: just plot runs/hello-world
 ```
 
-On another cluster, copy the folder from the PVC first, and draw it with
-`python3 scripts/plot_run.py <folder>`.
-
-The figure shows the nodes allocated (top) and the nodes requested by pending
-jobs (bottom) over trace time, with each job that is not part of the trace on
-its own. See the [quick start](../getting-started/quick-start) for an
+The top panel shows the nodes allocated, the bottom one the nodes requested
+by pending jobs, over trace time. Each job that is not part of the trace,
+such as a trigger's job, has its own colour. `--out DIR` writes the figures
+elsewhere. See the [quick start](../getting-started/quick-start) for an
 example.
 
-## Metrics
+## Live in Grafana
 
-The operator serves Prometheus metrics on port 8080 at `/metrics`, updated at
-each sample of the queue (`testbed.queueInterval`):
+The operator exports the queue as Prometheus metrics, and the chart can add
+the Grafana dashboard "kubs: Slurm queue": the active scenario, its trace
+time, the nodes and jobs running and queued, and the user jobs. It needs the
+Prometheus Operator and a Grafana with the dashboard sidecar:
 
-| Metric | Labels | Type |
-|---|---|---|
-| `kubs_job_nodes`, `kubs_jobs` | `state` (running, pending), `kind` | gauge |
-| `kubs_job_detail_nodes` | `name`, `state`, `kind`, only jobs that are not background | gauge |
-| `kubs_partition_nodes` | `state` (allocated, idle, other) | gauge |
-| `kubs_last_sample_timestamp_seconds` | | gauge |
-| `kubs_active_scenario`, `kubs_trace_time_seconds`, `kubs_scenario_submitted_jobs` | `scenario` | gauge |
-| `kubs_cleanings_total` | | counter |
-| `kubs_leftover_background_jobs` | | gauge |
-| `kubs_slurm_errors_total` | `command` | counter |
+```sh
+helm upgrade kubs charts/kubs -n kubs --reuse-values \
+  --set serviceMonitor.enabled=true --set grafanaDashboard.enabled=true
+```
 
-`kind` is `background` for the jobs of the trace and `user` for any other
-job. The queue metrics are exact at each sample, but a job that starts and
-ends between two samples is not seen: for waits and throughput, use the
-`sacct` files of the run.
-
-## Dashboard
-
-With the Prometheus Operator installed, `serviceMonitor.enabled=true` scrapes
-the operator and `grafanaDashboard.enabled=true` adds the "kubs: Slurm queue"
-dashboard for the Grafana sidecar: the active scenario, the nodes and jobs
-running and queued, and the user jobs.
-
-For short runs, sample faster. `serviceMonitor.scrapeTimeout` must not exceed
-`serviceMonitor.interval`, or Prometheus drops the target:
+The testbed samples the queue every `testbed.queueInterval`, 15 s by
+default. For short runs, sample faster, and scrape as often:
 
 ```sh
 helm upgrade kubs charts/kubs -n kubs --reuse-values \
   --set testbed.queueInterval=2s \
   --set serviceMonitor.interval=2s --set serviceMonitor.scrapeTimeout=2s
 ```
+
+`serviceMonitor.scrapeTimeout` must not exceed `serviceMonitor.interval`,
+or Prometheus drops the target. The `replay` binary run by hand exports no
+metrics. [Metrics](../reference/metrics) lists every metric.
