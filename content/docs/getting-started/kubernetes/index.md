@@ -15,9 +15,17 @@ The operator adds what the binary does not have: a queue of scenarios, one
 at a time on the cluster, their `status` in Kubernetes, and Prometheus
 metrics with a Grafana dashboard.
 
-Clone the [kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs)
-and run every command from its root. The examples and scripts of this guide
-are there.
+The charts, examples and scripts of this guide are in the
+[kubs repository](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs).
+Clone the tag of a release, listed in
+[Tags](https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs/-/tags), and
+run every command from its root:
+
+```sh
+export VERSION=0.8.0         # nix develop below keeps it
+git clone --branch v$VERSION https://gitlab.bsc.es/accelcom/releases/dmr/tools/kubs.git
+cd kubs
+```
 
 ## 1. A cluster with kubs
 
@@ -37,9 +45,9 @@ Run every command inside `nix develop`, from the root of the repository:
 
 ```sh
 nix develop
-just cluster-up 4          # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
-just cluster-monitoring    # optional: Prometheus and Grafana (minutes)
-just cluster-deploy        # builds kubs from this checkout and installs it
+just cluster-up 4             # Kind, cert-manager and Slinky with 4 compute nodes (minutes)
+just cluster-monitoring       # optional: Prometheus and Grafana (minutes)
+just cluster-deploy $VERSION  # installs kubs with the published images of the release
 ```
 
 The test cluster has its own kubeconfig, in the repository, so
@@ -149,13 +157,14 @@ JobID           JobName   NNodes      State              Submit               St
 30                  bg8        1  COMPLETED 2026-12-09T22:36:14 2026-12-09T22:36:17 2026-12-09T22:36:21       compute-3
 ```
 
-Its output is on the node that ran it, in `/tmp`, the working directory of
-the submission. On the local test cluster, node `compute-3` is the pod
-`slurm-compute-compute-3`. On your cluster, read `/tmp/slurm-27.out` on the
-node that ran the job, however you reach that node:
+Its output is on the node that ran it, in `slurm-<job id>.out` in the home
+directory of the SSH user: Slurm writes it in the directory the job was
+submitted from, and the trigger sets no `--chdir`. On the local test
+cluster the user is `root`, and node `compute-3` is the pod
+`slurm-compute-compute-3`:
 
 ```console
-$ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /tmp/slurm-27.out
+$ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /root/slurm-27.out
 hello world from compute-3
 ```
 
@@ -249,7 +258,16 @@ Open the dashboard "kubs: Slurm queue" in your Grafana.
 
 {{< /tabs >}}
 
-Run the scenario again to see it live: delete it and apply it again (step 3).
+Run the scenario again to see it live. Delete the results of the first run
+first: the new run writes in the same folder, and the queue samples of both
+runs would mix.
+
+```sh
+rm -rf runs/hello-world
+kubectl -n kubs delete replayscenario hello-world
+kubectl -n kubs apply -f examples/hello-world/scenario.yaml
+```
+
 The dashboard after the run:
 
 ![The kubs dashboard in Grafana after the run](hello-world-grafana.png)

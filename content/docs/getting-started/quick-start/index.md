@@ -232,12 +232,14 @@ JobID           JobName   NNodes      State              Submit               St
 30                  bg8        1  COMPLETED 2026-12-09T22:36:14 2026-12-09T22:36:17 2026-12-09T22:36:21       compute-3
 ```
 
-Its output is on the node that ran it, in `/tmp/slurm-<job id>.out`: `/tmp`
-is the working directory of the jobs (`--chdir`). On the local test
-cluster, node `compute-3` is the pod `slurm-compute-compute-3`:
+Its output is on the node that ran it, in `slurm-<job id>.out` in the home
+directory of the SSH user: Slurm writes it in the directory the job was
+submitted from, and the trigger sets no `--chdir`. On the local test
+cluster the user is `root`, and node `compute-3` is the pod
+`slurm-compute-compute-3`:
 
 ```console
-$ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /tmp/slurm-27.out
+$ kubectl -n slurm exec slurm-compute-compute-3 -c slurmd -- cat /root/slurm-27.out
 hello world from compute-3
 ```
 
