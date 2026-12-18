@@ -87,7 +87,7 @@ Optional: the replay can report its progress to the status of a
 | Exit code | Meaning |
 |---|---|
 | `0` | The replay ran to the end. |
-| `1` | The trace cannot be read, Slurm cannot be reached, or the replay failed, such as a trigger or a setup step that failed. |
+| `1` | The trace cannot be read, Slurm cannot be reached or has no accounting (`sacct` fails), or the replay failed, such as a trigger or a setup step that failed. |
 | `2` | A wrong command line or manifest, or a window that does not fit the trace, such as `--from` past its end or a trigger outside the window. |
 
 On `SIGINT` (Ctrl-C) or `SIGTERM` it stops submitting, runs the teardown and

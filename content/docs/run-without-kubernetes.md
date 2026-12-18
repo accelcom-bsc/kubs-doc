@@ -73,7 +73,10 @@ To see the commands without a cluster, add `--dry-run`: they go to
 
 ## Behavior
 
-The same as in a replay Job: the setup steps, the replay of the trace with
+Before anything else it checks that `sacct` works, and exits with an error if
+Slurm has no accounting: without it the run could not record its jobs.
+
+Then the same as in a replay Job: the setup steps, the replay of the trace with
 its triggers, the teardown steps, and then it cancels its own background
 jobs and waits until Slurm no longer lists them. Interrupt it with Ctrl-C and
 it stops submitting, runs the teardown and cancels its background jobs.
