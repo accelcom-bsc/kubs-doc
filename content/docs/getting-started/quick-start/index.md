@@ -93,13 +93,7 @@ nodes, 4 for the results of this guide, with accounting.
 
 {{< tabs >}}
 
-{{< tab name="I have a Slurm cluster" >}}
-Any Slurm where you can submit jobs works. The guide uses the partition
-`compute`: if yours has another name, add `--partition <name>` to the
-`replay` commands.
-{{< /tab >}}
-
-{{< tab name="I have no Slurm" >}}
+{{< tab name="Local test cluster" >}}
 The kubs repository brings up a local Slurm of 4 nodes: Kind with
 [Slinky](https://github.com/SlinkyProject), Slurm on Kubernetes in Docker.
 It takes about 15 minutes. Clone the repository inside `kubs-hello/`:
@@ -123,6 +117,12 @@ $ kubectl -n slurm exec deployment/slurm-login -- sinfo
 PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
 compute      up   infinite      4   idle compute-[0-3]
 ```
+{{< /tab >}}
+
+{{< tab name="Your Slurm cluster" >}}
+Any Slurm where you can submit jobs works. The guide uses the partition
+`compute`: if yours has another name, add `--partition <name>` to the
+`replay` commands.
 {{< /tab >}}
 
 {{< /tabs >}}
